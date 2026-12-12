@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24182E">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Emre ♥ İlayda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #24182E;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      font-family: 'Press Start 2P', 'Courier New', Courier, monospace;
+      position: fixed;
+      inset: 0;
+    }
+
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    #scene {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: manipulation;
+    }
+
+    /* Full-screen intro album splash (shown BEFORE entering room scene) */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 50% 44%, #35214A 0%, #1E122C 58%, #130B1D 100%);
+      transition: opacity 0.28s steps(4, end);
+      touch-action: manipulation;
+    }
+
+    #intro-screen.is-dismissed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 14% 18%, #FFF4D2 50%, transparent 51%),
+        radial-gradient(2px 2px at 82% 22%, #FFD166 50%, transparent 51%),
+        radial-gradient(2px 2px at 24% 76%, #76CECA 50%, transparent 51%),
+        radial-gradient(2px 2px at 78% 72%, #FF85A2 50%, transparent 51%),
+        radial-gradient(2px 2px at 48% 12%, #E8D2F2 50%, transparent 51%),
+        radial-gradient(2px 2px at 88% 48%, #FFF4D2 50%, transparent 51%),
+        radial-gradient(2px 2px at 12% 52%, #FFD166 50%, transparent 51%);
+      animation: blinkStep 1.8s steps(2, end) infinite;
+    }
+
+    #intro-album-btn {
+      position: relative;
+      z-index: 2;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px 16px;
+      background: rgba(28, 17, 39, 0.94);
+      border: 3px solid #F6E6D4;
+      box-shadow:
+        inset 0 0 0 3px #523462,
+        0 0 0 3px #12091B,
+        0 10px 0 0 rgba(10, 5, 16, 0.72),
+        0 0 34px rgba(118, 206, 202, 0.2);
+      color: #FFF4E4;
+      cursor: pointer;
+      touch-action: manipulation;
+      outline: none;
+      max-width: min(86vw, 250px);
+      animation: introCardBob 1.2s steps(2, end) infinite;
+    }
+
+    #intro-album-btn:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    @keyframes introCardBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    #intro-album-cover {
+      display: block;
+      width: 128px;
+      height: 128px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 3px solid #F6E6D4;
+      box-shadow:
+        0 0 0 2px #1B1024,
+        0 6px 0 rgba(14, 7, 22, 0.65);
+      background: #133A5C;
+    }
+
+    .intro-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 176px;
+      max-width: 100%;
+    }
+
+    .intro-title-viewport {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 9px;
+      line-height: 1.4;
+      color: #FFF6EA;
+      text-align: center;
+      text-shadow: 2px 2px 0 #1B1024;
+    }
+
+    #intro-title-track {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    #intro-title-track.is-marquee {
+      animation: marqueeStep 12s steps(48, end) infinite;
+    }
+
+    .intro-sub {
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      color: #76CECA;
+      text-shadow: 1px 1px 0 #1B1024;
+    }
+
+    .intro-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 2px;
+      padding: 8px 14px;
+      min-height: 44px;
+      background: #5E356E;
+      border: 2px solid #FFD166;
+      box-shadow:
+        inset 0 -2px 0 #381D45,
+        0 0 0 2px #1B1024,
+        0 4px 0 rgba(14, 7, 22, 0.65);
+      color: #FFF2C2;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-shadow: 1px 1px 0 #1B1024;
+    }
+
+    .intro-cta svg {
+      width: 12px;
+      height: 13px;
+      flex-shrink: 0;
+      shape-rendering: crispEdges;
+    }
+
+    /* Top-right retro pixel art music widget (appears when album moves to top-right) */
+    #music-widget {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 58;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-14px, 14px) scale(0.86);
+      transition: opacity 0.25s steps(3, end), transform 0.3s steps(4, end);
+    }
+
+    #music-widget.is-visible {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+
+    #music-frame {
+      position: relative;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 8px 6px;
+      background: rgba(28, 17, 39, 0.88);
+      border: 2px solid #F6E6D4;
+      box-shadow:
+        inset 0 0 0 2px #523462,
+        0 0 0 2px #1B1024,
+        0 4px 0 0 rgba(16, 8, 24, 0.62);
+      color: #FFF4E4;
+      max-width: min(172px, calc(100vw - 24px));
+    }
+
+    #music-widget.is-visible #music-frame {
+      pointer-events: auto;
+    }
+
+    .music-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    .cover-eq-group {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    #album-cover {
+      display: block;
+      width: 34px;
+      height: 34px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 2px solid #F6E6D4;
+      box-shadow: 0 0 0 1px #1B1024;
+      background: #133A5C;
+      flex-shrink: 0;
+    }
+
+    /* 4-bar pixel equalizer animated with CSS steps() */
+    #music-eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 22px;
+      padding-bottom: 2px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      background: #76CECA;
+      box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.45);
+      opacity: 0.38;
+    }
+
+    .eq-bar:nth-child(2) { background: #FFD166; }
+    .eq-bar:nth-child(3) { background: #FF6B8B; }
+    .eq-bar:nth-child(4) { background: #C78BFF; }
+
+    #music-widget.is-playing .eq-bar {
+      opacity: 1;
+    }
+    #music-widget.is-playing .eq-bar:nth-child(1) {
+      animation: eqStep1 0.56s steps(4, end) infinite;
+    }
+    #music-widget.is-playing .eq-bar:nth-child(2) {
+      animation: eqStep2 0.48s steps(4, end) infinite;
+    }
+    #music-widget.is-playing .eq-bar:nth-child(3) {
+      animation: eqStep3 0.62s steps(4, end) infinite;
+    }
+    #music-widget.is-playing .eq-bar:nth-child(4) {
+      animation: eqStep4 0.52s steps(4, end) infinite;
+    }
+
+    @keyframes eqStep1 {
+      0% { height: 5px; }
+      25% { height: 15px; }
+      50% { height: 9px; }
+      75% { height: 19px; }
+      100% { height: 5px; }
+    }
+    @keyframes eqStep2 {
+      0% { height: 14px; }
+      25% { height: 6px; }
+      50% { height: 20px; }
+      75% { height: 11px; }
+      100% { height: 14px; }
+    }
+    @keyframes eqStep3 {
+      0% { height: 8px; }
+      25% { height: 18px; }
+      50% { height: 6px; }
+      75% { height: 14px; }
+      100% { height: 8px; }
+    }
+    @keyframes eqStep4 {
+      0% { height: 16px; }
+      25% { height: 8px; }
+      50% { height: 13px; }
+      75% { height: 20px; }
+      100% { height: 16px; }
+    }
+
+    /* Floating musical notes while playing */
+    #music-notes {
+      position: absolute;
+      left: 2px;
+      top: -6px;
+      width: 54px;
+      height: 20px;
+      pointer-events: none;
+      overflow: visible;
+      display: none;
+    }
+
+    #music-widget.is-playing #music-notes {
+      display: block;
+    }
+
+    .float-note {
+      position: absolute;
+      bottom: 0;
+      font-size: 11px;
+      line-height: 1;
+      text-shadow: 1px 1px 0 #1B1024, -1px 0 0 #1B1024;
+      opacity: 0;
+    }
+
+    .float-note.n1 {
+      left: 4px;
+      color: #FFD166;
+      animation: noteFloatStep 1.5s steps(7, end) infinite;
+    }
+    .float-note.n2 {
+      left: 22px;
+      color: #FF85A2;
+      animation: noteFloatStep 1.8s steps(7, end) 0.55s infinite;
+    }
+    .float-note.n3 {
+      left: 38px;
+      color: #76CECA;
+      animation: noteFloatStep 1.65s steps(7, end) 1.1s infinite;
+    }
+
+    @keyframes noteFloatStep {
+      0% { transform: translate(0, 0); opacity: 0; }
+      15% { transform: translate(-2px, -4px); opacity: 1; }
+      45% { transform: translate(3px, -11px); opacity: 1; }
+      75% { transform: translate(-2px, -18px); opacity: 0.8; }
+      100% { transform: translate(2px, -24px); opacity: 0; }
+    }
+
+    /* >=44x44 pixel art music toggle button */
+    #music-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #472A58;
+      border: 2px solid #F6E6D4;
+      box-shadow:
+        inset 0 -2px 0 #2D193B,
+        0 0 0 2px #1B1024,
+        0 3px 0 0 rgba(16, 8, 24, 0.65);
+      color: #FFF4E4;
+      cursor: pointer;
+      touch-action: manipulation;
+      outline: none;
+      padding: 0;
+    }
+
+    #music-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 -1px 0 #2D193B,
+        0 0 0 2px #1B1024,
+        0 1px 0 0 rgba(16, 8, 24, 0.65);
+    }
+
+    #music-widget.is-playing #music-btn {
+      background: #5E356E;
+      border-color: #FFD166;
+      color: #FFF6D6;
+    }
+
+    #music-widget.is-intro #music-btn {
+      animation: btnHopStep 0.8s steps(2, end) infinite;
+      border-color: #FFD166;
+    }
+
+    #music-widget.is-unavailable #music-btn {
+      background: #33273D;
+      border-color: #9A8DA6;
+      color: #9A8DA6;
+      opacity: 0.72;
+    }
+
+    @keyframes btnHopStep {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    #music-btn svg {
+      width: 22px;
+      height: 22px;
+      shape-rendering: crispEdges;
+    }
+
+    /* Two-line retro song title + "8-BIT" */
+    .music-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 118px;
+      max-width: 100%;
+    }
+
+    .song-title-viewport {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 7px;
+      line-height: 1.35;
+      color: #FFF4E4;
+      text-shadow: 1px 1px 0 #1B1024;
+    }
+
+    #song-title-track {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    #song-title-track.is-marquee {
+      animation: marqueeStep 12s steps(48, end) infinite;
+    }
+
+    @keyframes marqueeStep {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .song-sub {
+      font-size: 8px;
+      line-height: 1.25;
+      letter-spacing: 0.08em;
+      color: #76CECA;
+      text-shadow: 1px 1px 0 #1B1024;
+    }
+
+    /* Intro "♪ dokun" hint beside/under music widget */
+    #music-hint {
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      background: rgba(30, 18, 42, 0.92);
+      border: 2px solid #FFD166;
+      box-shadow: 0 0 0 2px #1B1024, 0 3px 0 rgba(16, 8, 24, 0.55);
+      color: #FFE8A3;
+      font-size: 8px;
+      line-height: 1.2;
+      text-shadow: 1px 1px 0 #1B1024;
+      animation: hintHopStep 0.9s steps(2, end) infinite;
+    }
+
+    #music-hint svg {
+      width: 10px;
+      height: 11px;
+      flex-shrink: 0;
+      shape-rendering: crispEdges;
+    }
+
+    .float-note {
+      position: absolute;
+      bottom: 0;
+      font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      text-shadow: 1px 1px 0 #1B1024, -1px 0 0 #1B1024;
+      opacity: 0;
+    }
+
+    #music-widget:not(.is-intro) #music-hint {
+      display: none;
+    }
+
+    @keyframes hintHopStep {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    /* DOM burst hearts around album / music button */
+    #ui-heart-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 54;
+      overflow: hidden;
+    }
+
+    .ui-burst-heart {
+      position: fixed;
+      width: 14px;
+      height: 12px;
+      pointer-events: none;
+      will-change: transform, opacity;
+      image-rendering: pixelated;
+    }
+
+    .ui-burst-heart svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      shape-rendering: crispEdges;
+    }
+
+    /* First-tap pixel art love note modal */
+    #note-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 56;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      background: rgba(16, 9, 24, 0.58);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s steps(3, end);
+    }
+
+    #note-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #note-card {
+      position: relative;
+      width: min(92vw, 390px);
+      max-height: calc(100dvh - 116px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #FFF4E2;
+      border: 3px solid #2A1633;
+      box-shadow:
+        inset 0 0 0 3px #F2D6B8,
+        inset 0 0 0 5px #8A5478,
+        0 0 0 3px #FFF4E2,
+        0 0 0 6px #1B1024,
+        0 10px 0 0 rgba(16, 8, 24, 0.65);
+      padding: 16px 18px 16px;
+      color: #2A1633;
+      transform: scale(0.6);
+    }
+
+    /* Faint multilingual "I love you" background watermark on the note paper */
+    #note-watermark {
+      position: absolute;
+      inset: 8px;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .wm-phrase {
+      position: absolute;
+      font-size: 8px;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: rgba(162, 62, 96, 0.115);
+      white-space: nowrap;
+    }
+
+    .wm-1 { top: 28%; left: 6%; }
+    .wm-2 { top: 32%; right: 7%; }
+    .wm-3 { top: 47%; left: 9%; }
+    .wm-4 { top: 55%; right: 8%; }
+    .wm-5 { bottom: 26%; left: 6%; }
+    .wm-6 { bottom: 20%; right: 8%; }
+    .wm-7 { top: 68%; left: 32%; font-size: 7px; }
+
+    #note-overlay.is-open #note-card {
+      animation: notePopStep 0.28s steps(4, end) forwards;
+    }
+
+    @keyframes notePopStep {
+      0% { transform: scale(0.55); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .note-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed #C79A8B;
+    }
+
+    .note-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      color: #8F3356;
+      letter-spacing: 0.05em;
+    }
+
+    .note-wax-heart {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      background: #E84C6E;
+      border: 2px solid #5C1327;
+      color: #FFF4E2;
+      font-size: 11px;
+      box-shadow: 2px 2px 0 rgba(92, 19, 39, 0.35);
+    }
+
+    /* >=44x44 pixel art close (X) button */
+    #note-close {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #E84C6E;
+      border: 2px solid #2A1633;
+      box-shadow:
+        inset 0 -2px 0 #A82848,
+        2px 2px 0 #2A1633;
+      color: #FFF6EB;
+      cursor: pointer;
+      touch-action: manipulation;
+      outline: none;
+      padding: 0;
+    }
+
+    #note-close:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 -1px 0 #A82848,
+        1px 1px 0 #2A1633;
+    }
+
+    #note-close svg {
+      width: 20px;
+      height: 20px;
+      shape-rendering: crispEdges;
+    }
+
+    .note-mini-heart {
+      color: #E84C6E;
+      font-size: 10px;
+      opacity: 0.85;
+      animation: heartBeatStep 1.4s steps(2, end) infinite;
+    }
+
+    .note-mini-heart.soft {
+      color: #F08094;
+      font-size: 8px;
+      animation-delay: 0.45s;
+    }
+
+    .note-footer-hearts {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 2px dashed rgba(199, 154, 139, 0.55);
+      color: #E84C6E;
+      font-size: 9px;
+    }
+
+    .note-footer-hearts span:nth-child(2) {
+      color: #F08094;
+      font-size: 11px;
+    }
+
+    #note-body {
+      position: relative;
+      z-index: 2;
+      min-height: 98px;
+      font-size: clamp(11px, 3.2vw, 13px);
+      line-height: 1.95;
+      letter-spacing: 0.02em;
+      color: #2B1733;
+      word-break: break-word;
+    }
+
+    #note-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: #E84C6E;
+      animation: blinkStep 0.7s steps(2, end) infinite;
+    }
+
+    #note-cursor.done {
+      display: none;
+    }
+
+    /* Bottom retro nameplate inside safe area */
+    #footer-hud {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    #tap-hint {
+      font-size: clamp(8px, 2.3vw, 10px);
+      letter-spacing: 0.08em;
+      color: #FFF4E4;
+      text-shadow: 2px 2px 0 #24182E, -1px -1px 0 #24182E, 1px -1px 0 #24182E, -1px 1px 0 #24182E;
+      animation: blinkStep 1.4s steps(2, end) infinite;
+      transition: opacity 0.3s steps(3, end);
+    }
+
+    #tap-hint.hidden {
+      opacity: 0;
+    }
+
+    #nameplate {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55em;
+      max-width: min(92vw, 440px);
+      padding: 11px 18px 10px;
+      background: rgba(34, 21, 44, 0.9);
+      border: 3px solid #F7E8D6;
+      box-shadow:
+        inset 0 0 0 2px #5D3D6E,
+        0 0 0 3px #1E1228,
+        0 6px 0 0 rgba(18, 10, 26, 0.65);
+      color: #FFF6EA;
+      font-size: clamp(13px, 4.1vw, 20px);
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-shadow: 2px 2px 0 #1B1024;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #nameplate .heart-glyph {
+      color: #FF5470;
+      display: inline-block;
+      text-shadow: 2px 2px 0 #5C1226;
+      animation: heartBeatStep 1.2s steps(2, end) infinite;
+    }
+
+    @keyframes heartBeatStep {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
+    @keyframes blinkStep {
+      0%, 49% { opacity: 0.95; }
+      50%, 100% { opacity: 0.35; }
+    }
+
+    /* Landscape compact adjustment */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #footer-hud {
+        bottom: max(6px, env(safe-area-inset-bottom));
+        gap: 3px;
+      }
+      #tap-hint {
+        display: none;
+      }
+      #nameplate {
+        padding: 6px 14px 5px;
+        font-size: clamp(11px, 2.4vw, 15px);
+        border-width: 2px;
+      }
+      #music-widget {
+        top: max(6px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+        gap: 4px;
+      }
+      #music-frame {
+        padding: 5px 7px 5px;
+        gap: 4px;
+      }
+      #album-cover {
+        width: 32px;
+        height: 32px;
+      }
+      #note-card {
+        width: min(86vw, 440px);
+        padding: 12px 16px 14px;
+      }
+      #note-body {
+        min-height: 68px;
+        font-size: 11px;
+        line-height: 1.8;
+      }
+      #intro-album-btn {
+        padding: 12px 16px;
+        gap: 8px;
+      }
+      #intro-album-cover {
+        width: 84px;
+        height: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <audio id="bg-audio" src="./music.mp3" preload="auto" playsinline></audio>
+
+    <canvas id="scene" aria-label="Pixel art animasyonlu çift sahnesi"></canvas>
+
+    <!-- Intro screen: album cover appears first before entering room scene -->
+    <div id="intro-screen" role="dialog" aria-modal="true" aria-label="Albümü aç">
+      <div class="intro-stars" aria-hidden="true"></div>
+      <button id="intro-album-btn" type="button" aria-label="Müziği başlat ve notu aç">
+        <canvas id="intro-album-cover" width="32" height="32" aria-hidden="true"></canvas>
+        <div class="intro-meta">
+          <div class="intro-title-viewport" id="intro-title-viewport">
+            <span id="intro-title-track">Perfect (8-Bit)</span>
+          </div>
+          <div class="intro-sub">8-BIT</div>
+        </div>
+        <div class="intro-cta">
+          <svg viewBox="0 0 8 9" fill="currentColor" aria-hidden="true">
+            <rect x="4" y="0" width="2" height="1"/>
+            <rect x="4" y="1" width="4" height="1"/>
+            <rect x="4" y="2" width="1" height="5"/>
+            <rect x="6" y="2" width="2" height="1"/>
+            <rect x="1" y="6" width="4" height="2"/>
+            <rect x="2" y="8" width="2" height="1"/>
+          </svg>
+          <span>DOKUN</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Top-right pixel art music widget (docks here once intro album is tapped) -->
+    <div id="music-widget">
+      <div id="music-frame">
+        <div id="music-notes" aria-hidden="true">
+          <span class="float-note n1">♪</span>
+          <span class="float-note n2">♫</span>
+          <span class="float-note n3">♪</span>
+        </div>
+        <div class="music-top-row">
+          <div class="cover-eq-group">
+            <canvas id="album-cover" width="32" height="32" aria-label="8-bit albüm kapağı"></canvas>
+            <div id="music-eq" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+          </div>
+          <button id="music-btn" type="button" aria-label="Müziği aç veya kapat" aria-pressed="false">
+            <svg id="sound-icon-off" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="6" width="3" height="4"/>
+              <rect x="5" y="4" width="2" height="8"/>
+              <rect x="7" y="2" width="2" height="12"/>
+              <rect x="11" y="5" width="1" height="1"/>
+              <rect x="12" y="6" width="1" height="1"/>
+              <rect x="13" y="7" width="1" height="2"/>
+              <rect x="12" y="9" width="1" height="1"/>
+              <rect x="11" y="10" width="1" height="1"/>
+              <rect x="14" y="5" width="1" height="1"/>
+              <rect x="13" y="6" width="1" height="1"/>
+              <rect x="12" y="7" width="1" height="2"/>
+              <rect x="13" y="9" width="1" height="1"/>
+              <rect x="14" y="10" width="1" height="1"/>
+            </svg>
+            <svg id="sound-icon-on" viewBox="0 0 16 16" fill="currentColor" style="display:none" aria-hidden="true">
+              <rect x="2" y="6" width="3" height="4"/>
+              <rect x="5" y="4" width="2" height="8"/>
+              <rect x="7" y="2" width="2" height="12"/>
+              <rect x="11" y="6" width="1" height="4"/>
+              <rect x="13" y="4" width="1" height="8"/>
+            </svg>
+          </button>
+        </div>
+        <div class="music-meta">
+          <div class="song-title-viewport" id="song-title-viewport">
+            <span id="song-title-track">Perfect (8-Bit)</span>
+          </div>
+          <div class="song-sub">8-BIT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heart burst layer for album & button taps -->
+    <div id="ui-heart-layer" aria-hidden="true"></div>
+
+    <!-- First-tap pixel art love note modal -->
+    <div id="note-overlay" role="dialog" aria-modal="true" aria-labelledby="note-body" aria-hidden="true">
+      <div id="note-card">
+        <div id="note-watermark" aria-hidden="true">
+          <span class="wm-phrase wm-1">I love you</span>
+          <span class="wm-phrase wm-2">Je t'aime</span>
+          <span class="wm-phrase wm-3">Te amo</span>
+          <span class="wm-phrase wm-4">Ti amo</span>
+          <span class="wm-phrase wm-5">Ich liebe dich</span>
+          <span class="wm-phrase wm-6">Aishiteru</span>
+          <span class="wm-phrase wm-7">Saranghae ♥</span>
+        </div>
+        <div class="note-header">
+          <div class="note-badge" aria-hidden="true">
+            <span class="note-wax-heart">♥</span>
+            <span class="note-mini-heart">♥</span>
+            <span class="note-mini-heart soft">♥</span>
+          </div>
+          <button id="note-close" type="button" aria-label="Notu kapat">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="2" height="2"/>
+              <rect x="5" y="5" width="2" height="2"/>
+              <rect x="7" y="7" width="2" height="2"/>
+              <rect x="9" y="9" width="2" height="2"/>
+              <rect x="11" y="11" width="2" height="2"/>
+              <rect x="11" y="3" width="2" height="2"/>
+              <rect x="9" y="5" width="2" height="2"/>
+              <rect x="5" y="9" width="2" height="2"/>
+              <rect x="3" y="11" width="2" height="2"/>
+            </svg>
+          </button>
+        </div>
+        <div id="note-body"><span id="note-typed"></span><span id="note-cursor" aria-hidden="true">▌</span></div>
+        <div class="note-footer-hearts" aria-hidden="true">
+          <span>♥</span><span>♥</span><span>♥</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="footer-hud">
+      <div id="tap-hint">EKRANA DOKUN ♥</div>
+      <div id="nameplate">
+        <span id="name1">Emre</span>
+        <span class="heart-glyph" aria-hidden="true">♥</span>
+        <span id="name2">İlayda</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // Optional URL name customization: ?a=Emre&b=Sevgilim (safe textContent, no storage needed)
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var p1 = (params.get('a') || params.get('n1') || '').trim().slice(0, 16);
+      var p2 = (params.get('b') || params.get('n2') || '').trim().slice(0, 16);
+      if (p1) document.getElementById('name1').textContent = p1;
+      if (p2) document.getElementById('name2').textContent = p2;
+      if (p1 || p2) {
+        document.title = (p1 || 'Emre') + ' ♥ ' + (p2 || 'İlayda');
+      }
+    } catch (e) {
+      // Fallback safely on older WebViews
+    }
+
+    var canvas = document.getElementById('scene');
+    var ctx = canvas.getContext('2d', { alpha: false });
+    var buf = document.createElement('canvas');
+    var bctx = buf.getContext('2d', { alpha: false });
+    var tapHintEl = document.getElementById('tap-hint');
+    var audioEl = document.getElementById('bg-audio');
+    var introScreen = document.getElementById('intro-screen');
+    var introAlbumBtn = document.getElementById('intro-album-btn');
+    var introAlbumCanvas = document.getElementById('intro-album-cover');
+    var introAlbumCtx = introAlbumCanvas.getContext('2d');
+    var introTitleViewport = document.getElementById('intro-title-viewport');
+    var introTitleTrack = document.getElementById('intro-title-track');
+    var musicWidget = document.getElementById('music-widget');
+    var musicFrame = document.getElementById('music-frame');
+    var musicBtn = document.getElementById('music-btn');
+    var iconOff = document.getElementById('sound-icon-off');
+    var iconOn = document.getElementById('sound-icon-on');
+    var albumCanvas = document.getElementById('album-cover');
+    var albumCtx = albumCanvas.getContext('2d');
+    var songTitleViewport = document.getElementById('song-title-viewport');
+    var songTitleTrack = document.getElementById('song-title-track');
+    var uiHeartLayer = document.getElementById('ui-heart-layer');
+    var noteOverlay = document.getElementById('note-overlay');
+    var noteCard = document.getElementById('note-card');
+    var noteCloseBtn = document.getElementById('note-close');
+    var noteTypedEl = document.getElementById('note-typed');
+    var noteCursorEl = document.getElementById('note-cursor');
+
+    // =========================================================================
+    // 8-BIT CODE-DRAWN ALBUM COVER (32x32, DRAWN TO BOTH INTRO & WIDGET)
+    // =========================================================================
+    function drawAlbumCoverTo(targetCtx, frameStep, isPlaying) {
+      if (!targetCtx) return;
+      targetCtx.imageSmoothingEnabled = false;
+      function cpx(x, y, w, h, col) {
+        targetCtx.fillStyle = col;
+        targetCtx.fillRect(x, y, w, h);
+      }
+      // Deep cyan-indigo twilight sky gradient (8-bit tribute vibe)
+      cpx(0, 0, 32, 32, '#102B48');
+      cpx(0, 6, 32, 8, '#16466B');
+      cpx(0, 14, 32, 9, '#1F6A8C');
+      cpx(0, 23, 32, 9, '#2A93A8');
+      // Subtle 1px pixel dither bands
+      for (var dx = 0; dx < 32; dx += 2) {
+        cpx(dx, 6, 1, 1, '#102B48');
+        cpx(dx + 1, 14, 1, 1, '#16466B');
+        cpx(dx, 23, 1, 1, '#1F6A8C');
+      }
+      // Retro vinyl disc silhouette peeking softly behind heart
+      cpx(7, 5, 18, 22, '#181426');
+      cpx(5, 7, 22, 18, '#181426');
+      cpx(8, 7, 16, 18, '#251E3A');
+      cpx(7, 9, 18, 14, '#251E3A');
+      // Subtle spinning vinyl sheen pixels
+      var sheenPhase = isPlaying ? (frameStep % 4) : 0;
+      if (sheenPhase === 0 || sheenPhase === 2) {
+        cpx(9, 8, 3, 1, '#473D66');
+        cpx(20, 23, 3, 1, '#473D66');
+      } else {
+        cpx(8, 12, 1, 3, '#473D66');
+        cpx(23, 17, 1, 3, '#473D66');
+      }
+      // Center teal-cyan label circle
+      cpx(11, 11, 10, 10, '#2BB3C0');
+      cpx(10, 12, 12, 8, '#2BB3C0');
+      cpx(12, 10, 8, 12, '#2BB3C0');
+      cpx(12, 12, 8, 8, '#5CE1E6');
+      // Crisp 8-bit pixel heart in the center of the vinyl label
+      var hBob = (isPlaying && (frameStep % 6) < 3) ? -1 : 0;
+      var hy = 13 + hBob;
+      cpx(13, hy, 2, 1, '#FF4F70');
+      cpx(17, hy, 2, 1, '#FF4F70');
+      cpx(12, hy + 1, 8, 2, '#FF4F70');
+      cpx(13, hy + 1, 2, 1, '#FFD0DC');
+      cpx(13, hy + 3, 6, 1, '#FF4F70');
+      cpx(14, hy + 4, 4, 1, '#FF4F70');
+      cpx(15, hy + 5, 2, 1, '#FF4F70');
+      // Tiny twinkling corner 8-bit stars
+      var tw1 = !isPlaying || (frameStep % 8) < 5;
+      var tw2 = !isPlaying || ((frameStep + 4) % 8) < 5;
+      if (tw1) {
+        cpx(3, 3, 1, 3, '#FFF4C2');
+        cpx(2, 4, 3, 1, '#FFF4C2');
+        cpx(27, 26, 2, 2, '#FFD166');
+      }
+      if (tw2) {
+        cpx(27, 4, 1, 3, '#FFFFFF');
+        cpx(26, 5, 3, 1, '#FFFFFF');
+        cpx(3, 27, 2, 2, '#FF85A2');
+      }
+      // Inner retro 1px frame highlight
+      cpx(0, 0, 32, 1, 'rgba(255,255,255,0.22)');
+      cpx(0, 31, 32, 1, 'rgba(10,8,20,0.45)');
+    }
+
+    function drawAlbumCover(frameStep, isPlaying) {
+      drawAlbumCoverTo(albumCtx, frameStep, isPlaying);
+      if (!introDismissed) {
+        drawAlbumCoverTo(introAlbumCtx, frameStep, true);
+      }
+    }
+
+    // =========================================================================
+    // NATIVE HTML5 AUDIO PLAYER (./music.mp3, STARTS & LOOPS AT 35s)
+    // =========================================================================
+    var AUDIO_START_SEC = 35;
+    var LOVE_NOTE_TEXT = 'seni ve senin için bir şeyler yapmayı sanırım hayatımda hiçbir şeyi sevmediğim kadar seviyorum. iyi ki benimsin balım';
+
+    var audioUnavailable = false;
+    var isMusicPlaying = false;
+    var wantsMusicPlaying = false;
+    var hasSeekedToStart = false;
+    var introDismissed = false;
+    var hasOpenedNoteOnce = false;
+    var noteOpen = false;
+    var noteTypeTimer = null;
+    var noteTypedIndex = 0;
+
+    drawAlbumCoverTo(albumCtx, 0, false);
+    drawAlbumCoverTo(introAlbumCtx, 0, true);
+
+    function setPlayingUI(playing) {
+      isMusicPlaying = !!playing;
+      musicWidget.classList.toggle('is-playing', isMusicPlaying);
+      musicBtn.setAttribute('aria-pressed', isMusicPlaying ? 'true' : 'false');
+      iconOff.style.display = isMusicPlaying ? 'none' : 'block';
+      iconOn.style.display = isMusicPlaying ? 'block' : 'none';
+      drawAlbumCover(tick, isMusicPlaying);
+    }
+
+    function markAudioUnavailable() {
+      audioUnavailable = true;
+      wantsMusicPlaying = false;
+      musicWidget.classList.add('is-unavailable');
+      setPlayingUI(false);
+    }
+
+    function applyTitleToTrack(trackEl, viewportEl, rawTitle) {
+      if (!trackEl || !viewportEl) return;
+      trackEl.classList.remove('is-marquee');
+      trackEl.textContent = rawTitle;
+      requestAnimationFrame(function () {
+        if (trackEl.scrollWidth > viewportEl.clientWidth + 2) {
+          var sep = '   ★   ';
+          trackEl.textContent = rawTitle + sep + rawTitle + sep;
+          trackEl.classList.add('is-marquee');
+        }
+      });
+    }
+
+    var currentRawTitle = 'Perfect [8 Bit Tribute to Ed Sheeran] - 8 Bit Universe';
+    function updateSongTitle(rawTitle) {
+      currentRawTitle = (rawTitle || currentRawTitle).trim();
+      applyTitleToTrack(songTitleTrack, songTitleViewport, currentRawTitle);
+      applyTitleToTrack(introTitleTrack, introTitleViewport, currentRawTitle);
+    }
+    updateSongTitle(currentRawTitle);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        updateSongTitle(currentRawTitle);
+      });
+    }
+
+    function seekToStartSafely() {
+      if (!audioEl) return;
+      try {
+        if (audioEl.readyState >= 1 && isFinite(audioEl.duration) && AUDIO_START_SEC < audioEl.duration) {
+          audioEl.currentTime = AUDIO_START_SEC;
+          hasSeekedToStart = true;
+        }
+      } catch (e) {}
+    }
+
+    if (audioEl) {
+      audioEl.addEventListener('loadedmetadata', function () {
+        if (!hasSeekedToStart && audioEl.currentTime < AUDIO_START_SEC - 1) {
+          seekToStartSafely();
+        }
+      });
+
+      audioEl.addEventListener('playing', function () {
+        audioUnavailable = false;
+        musicWidget.classList.remove('is-unavailable');
+        if (!hasSeekedToStart && audioEl.currentTime < AUDIO_START_SEC - 1) {
+          seekToStartSafely();
+        }
+        setPlayingUI(true);
+      });
+
+      audioEl.addEventListener('pause', function () {
+        if (!audioEl.ended) {
+          setPlayingUI(false);
+        }
+      });
+
+      audioEl.addEventListener('ended', function () {
+        try {
+          audioEl.currentTime = AUDIO_START_SEC;
+          var p = audioEl.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (e) {}
+      });
+
+      audioEl.addEventListener('error', function () {
+        markAudioUnavailable();
+      });
+    }
+
+    // Synchronous play helper — MUST be called inside a user tap/click handler!
+    function startMusicFromGesture() {
+      if (!audioEl || audioUnavailable) return;
+      wantsMusicPlaying = true;
+      try {
+        audioEl.muted = false;
+        audioEl.volume = 1;
+        if (!hasSeekedToStart && audioEl.readyState >= 1 && audioEl.currentTime < AUDIO_START_SEC - 1) {
+          audioEl.currentTime = AUDIO_START_SEC;
+          hasSeekedToStart = true;
+        }
+        var playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(function () {
+            if (!hasSeekedToStart) seekToStartSafely();
+            setPlayingUI(true);
+          }).catch(function () {
+            setPlayingUI(false);
+          });
+        } else {
+          setPlayingUI(true);
+        }
+      } catch (e) {
+        setPlayingUI(false);
+      }
+    }
+
+    function pauseMusicFromGesture() {
+      wantsMusicPlaying = false;
+      if (!audioEl) return;
+      try { audioEl.pause(); } catch (e) {}
+      setPlayingUI(false);
+    }
+
+    // Burst small crisp pixel hearts around any element or coordinates
+    var uiHearts = [];
+    function burstHeartsAt(cx, cy, count) {
+      var colors = [
+        ['#FF4F70', '#FFD0DC', '#5C1327'],
+        ['#FF85A2', '#FFEAF0', '#6B2239'],
+        ['#FF9E5E', '#FFE6BD', '#6E3519'],
+        ['#D69CE8', '#F9EBFF', '#4B2A59']
+      ];
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        var spd = 3.6 + Math.random() * 4.0;
+        var col = colors[i % colors.length];
+        var el = document.createElement('div');
+        el.className = 'ui-burst-heart';
+        el.innerHTML =
+          '<svg viewBox="0 0 7 6" aria-hidden="true">' +
+          '<path d="M1,0 h2 v1 h1 v-1 h2 v1 h1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h1 z" fill="' + col[2] + '"/>' +
+          '<rect x="1" y="1" width="2" height="2" fill="' + col[0] + '"/>' +
+          '<rect x="4" y="1" width="2" height="2" fill="' + col[0] + '"/>' +
+          '<rect x="2" y="2" width="3" height="2" fill="' + col[0] + '"/>' +
+          '<rect x="3" y="4" width="1" height="1" fill="' + col[0] + '"/>' +
+          '<rect x="2" y="1" width="1" height="1" fill="' + col[1] + '"/>' +
+          '</svg>';
+        el.style.left = Math.round(cx - 7) + 'px';
+        el.style.top = Math.round(cy - 6) + 'px';
+        uiHeartLayer.appendChild(el);
+        uiHearts.push({
+          el: el,
+          x: cx - 7,
+          y: cy - 6,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.9,
+          life: 12 + Math.floor(Math.random() * 6),
+          maxLife: 18
+        });
+      }
+    }
+
+    function burstHeartsAroundEl(el, count) {
+      var rect = el.getBoundingClientRect();
+      burstHeartsAt(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, count);
+    }
+
+    function stepUIHearts() {
+      for (var i = uiHearts.length - 1; i >= 0; i--) {
+        var h = uiHearts[i];
+        h.x += h.vx;
+        h.y += h.vy;
+        h.vx *= 0.86;
+        h.vy = h.vy * 0.88 - 0.35;
+        h.life--;
+        if (h.life <= 0) {
+          if (h.el.parentNode) h.el.parentNode.removeChild(h.el);
+          uiHearts.splice(i, 1);
+        } else {
+          h.el.style.left = Math.round(h.x) + 'px';
+          h.el.style.top = Math.round(h.y) + 'px';
+          h.el.style.opacity = h.life <= 3 ? (h.life % 2 === 0 ? '0' : '0.8') : '1';
+        }
+      }
+    }
+
+    // Love note modal logic (opens ONCE right after tapping intro album)
+    function finishNoteTyping() {
+      if (noteTypeTimer) {
+        clearInterval(noteTypeTimer);
+        noteTypeTimer = null;
+      }
+      noteTypedIndex = LOVE_NOTE_TEXT.length;
+      noteTypedEl.textContent = LOVE_NOTE_TEXT;
+      noteCursorEl.classList.add('done');
+    }
+
+    function openLoveNote() {
+      if (noteOpen) return;
+      noteOpen = true;
+      noteTypedIndex = 0;
+      noteTypedEl.textContent = '';
+      noteCursorEl.classList.remove('done');
+      noteOverlay.classList.add('is-open');
+      noteOverlay.setAttribute('aria-hidden', 'false');
+
+      if (noteTypeTimer) clearInterval(noteTypeTimer);
+      noteTypeTimer = setInterval(function () {
+        noteTypedIndex += 2;
+        if (noteTypedIndex >= LOVE_NOTE_TEXT.length) {
+          finishNoteTyping();
+        } else {
+          noteTypedEl.textContent = LOVE_NOTE_TEXT.slice(0, noteTypedIndex);
+        }
+      }, 40);
+    }
+
+    function closeLoveNote() {
+      if (!noteOpen) return;
+      noteOpen = false;
+      if (noteTypeTimer) {
+        clearInterval(noteTypeTimer);
+        noteTypeTimer = null;
+      }
+      noteOverlay.classList.remove('is-open');
+      noteOverlay.setAttribute('aria-hidden', 'true');
+
+      // Ensure audio starts if first tap happened while audio was still buffering
+      if (wantsMusicPlaying && !isMusicPlaying && !audioUnavailable) {
+        startMusicFromGesture();
+      }
+
+      // Music continues uninterrupted! Float hearts & immediately hug on the couch
+      var layout = getLayout();
+      var palettes = [
+        { o: '#5C1327', P: '#FF4F70', W: '#FFD2DE' },
+        { o: '#6B2239', P: '#FF85A2', W: '#FFEAF0' },
+        { o: '#4B2A59', P: '#D69CE8', W: '#F9EBFF' }
+      ];
+      for (var i = 0; i < 6; i++) {
+        spawnHeart(
+          layout.centerX - 16 + i * 6 + Math.floor(Math.random() * 3),
+          layout.groundY - 36 - (i % 3) * 4,
+          (Math.random() - 0.5) * 0.45,
+          -0.75 - Math.random() * 0.25,
+          palettes[i % palettes.length],
+          24 + Math.floor(Math.random() * 8)
+        );
+      }
+      startHug();
+    }
+
+    // Intro album tap: start music + reveal room scene + move music to top-right + pop love note!
+    function handleIntroEnter(e) {
+      if (e) e.stopPropagation();
+      if (introDismissed) return;
+      introDismissed = true;
+      hasOpenedNoteOnce = true;
+
+      // 1. Start YouTube playback directly inside the user tap gesture
+      startMusicFromGesture();
+
+      // 2. Burst 12 pixel hearts around the intro album cover
+      burstHeartsAroundEl(introAlbumBtn, 12);
+
+      // 3. Dismiss intro splash -> reveals the cozy room scene behind!
+      introScreen.classList.add('is-dismissed');
+      introScreen.setAttribute('aria-hidden', 'true');
+      setTimeout(function () {
+        introScreen.style.display = 'none';
+      }, 320);
+
+      // 4. Dock music player into top-right corner & refresh marquee width
+      musicWidget.classList.add('is-visible');
+      updateSongTitle(currentRawTitle);
+
+      // 5. Open the pixel art love note modal right after the scene appears
+      setTimeout(function () {
+        openLoveNote();
+      }, 240);
+    }
+
+    introScreen.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+    });
+    introAlbumBtn.addEventListener('click', handleIntroEnter);
+    introScreen.addEventListener('click', handleIntroEnter);
+
+    // Prevent taps on music frame / note modal from reaching canvas behind them
+    musicFrame.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+    });
+
+    noteOverlay.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+    });
+
+    noteOverlay.addEventListener('click', function (e) {
+      if (e.target === noteOverlay) {
+        closeLoveNote();
+      }
+    });
+
+    noteCard.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (noteTypedIndex < LOVE_NOTE_TEXT.length) {
+        finishNoteTyping();
+      }
+    });
+
+    noteCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeLoveNote();
+    });
+
+    // Top-right music button: toggle music play/pause + heart burst (note never reopens)
+    musicBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!hasTappedOnce) {
+        hasTappedOnce = true;
+        tapHintEl.classList.add('hidden');
+      }
+
+      burstHeartsAroundEl(musicBtn, 5);
+      if (audioUnavailable) return;
+
+      if (isMusicPlaying) {
+        pauseMusicFromGesture();
+      } else {
+        startMusicFromGesture();
+      }
+    });
+
+    // =========================================================================
+    // 16-BIT PIXEL ART SPRITES (32 x 48 each, hand-crafted to match the photo)
+    // =========================================================================
+
+    // LEFT CHARACTER: Male — dark brown curly hair, thick brows, warm olive skin,
+    // short trimmed mustache + jawline stubble, washed charcoal oversized crewneck tee,
+    // dark slate relaxed jeans, retro white/grey sneakers.
+    var BOY_PALETTE = {
+      'o': '#1B1210', // crisp dark outline
+      'H': '#21130D', // deep espresso curl shadow
+      'h': '#372116', // dark brown curly hair base
+      'k': '#523423', // warm curl highlight
+      'S': '#F0C5A6', // skin highlight
+      's': '#DFA987', // warm olive-tan skin base
+      'd': '#C28967', // skin mid-shadow
+      'n': '#9E684B', // deep skin shadow / neck
+      'e': '#261611', // eyes & thick eyebrows
+      'w': '#FFFFFF', // eye catchlight
+      'b': '#715140', // light stubble along jaw/chin
+      'm': '#4B3227', // trimmed mustache & chin beard
+      'l': '#BD6F6E', // natural rosy-brown lips
+      'r': '#EC8C92', // cute blush
+      'T': '#4E4B53', // washed charcoal highlight
+      't': '#3B3940', // washed charcoal base
+      'c': '#29272D', // washed charcoal deep fold
+      'J': '#3A4458', // dark jeans highlight
+      'j': '#283040', // dark jeans base
+      'q': '#1B202C', // dark jeans shadow
+      'W': '#ECEFF4', // sneaker white
+      'G': '#9AA3B2'  // sneaker grey trim
+    };
+
+    // 32 wide x 48 tall (upper body: rows 0..35, legs/shoes: rows 36..47)
+    var BOY_SPRITE = [
+      '.........oo..ooo..oo............', // 00 fluffy curly crown tufts
+      '........oHkooHkhkoHko...........', // 01 organic curl clusters
+      '.......oHkhhHkhHkhHkho..........', // 02 fluffy dark curls
+      '......oHhHkhHkhHkhhkHho.........', // 03 curly volume
+      '......oHkhHkhHhhkHkhHho.........', // 04 curls cluster
+      '.....oHhHkhHkhHkhHkhHhHo........', // 05 curly bangs
+      '.....oHkhHhkhHhhHkhHkhHo........', // 06 curly fringe over forehead
+      '.....oHhhHssHhhHhhHssHhHo.......', // 07 curls dipping onto brow
+      '.....oHhHSSssssssssSShHho.......', // 08 forehead skin
+      '.....oHhsSSssssssssSSshHo.......', // 09 upper brow
+      '.....oHhsseeeesssseeeesHo.......', // 10 thick dark eyebrows
+      '.....oHhsSsssssssssssSsHo.......', // 11 brow bone
+      '....ooHhsssewssssssewsshhoo.....', // 12 dark brown eyes + sparkle
+      '....odHsssseesssssseessssdo.....', // 13 eyes bottom + ears
+      '....ossssssSSssdsSSssssssso.....', // 14 cheeks + nose bridge
+      '....oodssssSSssddSSssssddoo.....', // 15 cheeks + nose tip
+      '.....oobsSSssssssssssSSboo......', // 16 light stubble starts
+      '.....oobssssmmmmmmsssssboo......', // 17 centered trimmed mustache!
+      '......oobbsmmllllmmssbboo.......', // 18 centered rosy lips + stubble
+      '.......oobbbssmmssbbbboo........', // 19 chin beard + jawline
+      '........ooodbbbbbbbdooo.........', // 20 jaw outline
+      '..........oonndddnnoo...........', // 21 neck
+      '.......oooccTnnnnnTccooo........', // 22 crewneck collar
+      '.....oocTTttcccccccctTTcco......', // 23 relaxed charcoal shoulders
+      '....ocTTtttttttttttttTTttco.....', // 24 oversized tee chest
+      '...ocTttttTTtttttttTTttttTco....', // 25 washed charcoal fade
+      '...octtttTTTtttttttTTTttttco....', // 26 sleeves + chest
+      '..octttctTTtttttttttTTtctttco...', // 27 sleeve fold
+      '..octtcoctttttttttttttcocttco...', // 28 arms relaxed
+      '..octtcocttttTTtttTTttcocttco...', // 29 washed tee folds
+      '..occccocttttttTttttttcocccco...', // 30 sleeve cuff
+      '..oossooctttttttttttttcoossoo...', // 31 forearms/wrists
+      '..osddooocttttctttctttcooddso...', // 32 hands
+      '..osddo.octtttttttttttco.oddo...', // 33 fingers
+      '...ooo..octtccttttctttco..oo....', // 34 lower hem
+      '........occcccccccccccco........', // 35 tee bottom hem
+      '........ooqqjjjjjjjjqqoo........', // 36 dark jeans waist
+      '.........oqjjJJjjJJjjqo.........', // 37 jeans hips
+      '.........oqjjJJqqJJjjqo.........', // 38 jeans thighs
+      '.........oqjjjjoojjjjqo.........', // 39 legs split
+      '.........oqjjjqooqjJjqo.........', // 40 knees
+      '.........oqjjjq..qjjjqo.........', // 41 shins
+      '.........oqjjjq..qjjjqo.........', // 42 lower legs
+      '.........oqGGGq..qGGGqo.........', // 43 ankle/cuff
+      '........ooWWWWo..oWWWWoo........', // 44 retro sneakers top
+      '.......oWWWWWWo..oWWWWWWo.......', // 45 sneakers body
+      '.......oGGGGGGooooGGGGGGoo......', // 46 rubber soles
+      '................................'  // 47
+    ];
+
+    // RIGHT CHARACTER: Female — long straight silky copper-strawberry-blonde hair,
+    // fair rosy-peach skin, light green-hazel eyes, cute rosy-pink pouty lips,
+    // delicate silver charm necklace, pale lavender-lilac tank top,
+    // open light heather-grey zip-up hoodie with silver zipper, light-wash jeans, white/lilac sneakers.
+    var GIRL_PALETTE = {
+      'o': '#2E1A19', // warm dark outline
+      'A': '#7C3E1E', // deep copper-auburn hair shadow
+      'a': '#AC5E2F', // rich copper hair mid-dark
+      'c': '#D58747', // strawberry-copper-blonde base
+      'g': '#ECB26A', // golden honey highlight
+      'y': '#FAE0A2', // bright sunlit blonde streak
+      'S': '#FFE8DC', // fair rosy skin highlight
+      's': '#F7D3C0', // fair peach skin base
+      'd': '#DFAA95', // warm skin shadow
+      'r': '#F298A4', // rosy cheek blush
+      'b': '#9E5D35', // soft copper eyebrows
+      'e': '#2D1C19', // dark upper lash line
+      'i': '#4A2B18', // warm rich brown eye iris
+      'I': '#7D4F2D', // warm honey-brown eye glint
+      'w': '#FFFFFF', // bright catchlight / silver glint
+      'l': '#DC6A7F', // rosy-pink lips
+      'L': '#F294A6', // lip highlight
+      'N': '#D2DAE4', // silver necklace chain
+      'C': '#384152', // dark flower charm center
+      'P': '#F6ECF9', // pale lilac tank highlight
+      'p': '#E6D2EC', // pale lavender-lilac tank base
+      'v': '#C7A9CE', // lilac tank shadow
+      'H': '#E7ECF2', // light heather-grey hoodie highlight
+      'h': '#CFD6DF', // heather-grey hoodie base
+      'k': '#A3ADB9', // hoodie fold shadow
+      'z': '#85909E', // silver zipper track
+      'J': '#8FAAC9', // light-wash jeans highlight
+      'j': '#7190B4', // light-wash jeans base
+      'q': '#536E8F', // jeans shadow
+      'W': '#F8F9FB', // white sneaker
+      'M': '#D6BBE0'  // lilac sneaker accent
+    };
+
+    var GIRL_SPRITE = [
+      '................................', // 00 (slightly shorter than him!)
+      '................................', // 01
+      '...........oooooooooo...........', // 02 crown outline
+      '.........ooAAacgycaAAoo.........', // 03 silky strawberry-copper top
+      '........oAacgygccgygcaAo........', // 04 sunlit golden parting
+      '.......oAacgycgyycgygcaAo.......', // 05 lush crown volume
+      '......oAacgygccaacgyggcaAo......', // 06 center-side part
+      '......oAacygcaSssScgygcaAo......', // 07 hair framing forehead
+      '.....oAacgycaSSssSSacgycaAo.....', // 08 straight strands + forehead
+      '.....oAacgycSSssssSScgycaAo.....', // 09 upper face
+      '.....oAacycsbbssssbbscycaAo.....', // 10 soft copper brows
+      '.....oAacgcsSssssssSscgcaAo.....', // 11 eyelids
+      '.....oAacgcseewssseewcgcaAo.....', // 12 lash line + catchlight
+      '.....oAacgcsIiIsssIiIcgcaAo.....', // 13 light hazel-green eyes!
+      '.....oAacgcrSSssdsSSrcgcaAo.....', // 14 rosy cheeks + nose
+      '.....oAacgcsssSSsSSsscgcaAo.....', // 15 sweet cheeks
+      '.....oAacycssssllLssscycaAo.....', // 16 rosy-pink pouty smile!
+      '.....oAacgycsssllssscgycaAo.....', // 17 lower lip + chin
+      '.....oAacgycAssssssAcgycaAo.....', // 18 jawline + long hair
+      '....oAacgygcAAddddAAcgygcaAo....', // 19 slender neck + silky hair
+      '....oAacgygcAAsSSsAAcgygcaAo....', // 20 collarbone + long hair
+      '....oAacgygAAsNssNsAAgygcaAo....', // 21 silver necklace chain starts!
+      '...oAacgygAppSNssNSppAgygcaAo...', // 22 lilac straps + silver chain
+      '...oAacgykHppsNwWNsppkHygcaAo...', // 23 open grey hoodie + charm glow
+      '...oAacgkhHppsNwCNsppkHhgcaAo...', // 24 dark flower pendant charm!
+      '...oAacgkHHhzPppppPzhHHkgcaAo...', // 25 hoodie + zipper + lilac tank
+      '...oAacgkHhhzPPppPPzhhHkgcaAo...', // 26 open grey zip-up hoodie
+      '...oAacgkHhhzPppppPzhhHkgcaAo...', // 27 pale lilac tank inside
+      '...oAacgkHhkzPppppPzkhHkgcaAo...', // 28 long hair framing hoodie
+      '...oAacgkHhkzPppppPzkhHkgcaAo...', // 29 hoodie sleeves + zipper
+      '...oAacykHhkzPpvppPzkhHkycaAo...', // 30 lower hoodie
+      '...oAacgkhhkzPppppPzkhhkgcaAo...', // 31 cuffs + hair tips
+      '....oAacokkkzvvvvvvzkkkocAo.....', // 32 hoodie hem + wrists
+      '....oAAosdkkkzzzzzzkkkdsAAo.....', // 33 hands + hair ends
+      '.....ooosdoooqqqqqqooosdoo......', // 34 fingertips + jeans top
+      '........oo..oqjJJjqo..oo........', // 35 jeans waist
+      '............oqjJJjqo............', // 36 light-wash jeans hips
+      '...........oqjJJjJJqo...........', // 37 jeans upper thighs
+      '...........oqjjJqqJjqo..........', // 38 thighs
+      '...........oqjjqoojjqo..........', // 39 legs split
+      '...........oqjjqoojjqo..........', // 40 knees
+      '...........oqjjq..qjjqo.........', // 41 shins
+      '...........oqjjq..qjjqo.........', // 42 ankles
+      '...........oqMMq..qMMqo.........', // 43 lilac sneaker collar
+      '..........ooWWWo..oWWWoo........', // 44 white sneakers
+      '.........oWWWWWooooWWWWWo.......', // 45 sneaker body
+      '.........oMMMMMooooMMMMMo.......', // 46 sneaker soles
+      '................................'  // 47
+    ];
+
+    // Tiny pixel heart sprite (7x6)
+    var HEART_SPRITE = [
+      '.oo.oo.',
+      'oPPoPPo',
+      'oPWPPPo',
+      '.oPPPo.',
+      '..oPo..',
+      '...o...'
+    ];
+
+    // Tiny sparkle sprite (5x5)
+    var SPARKLE_SPRITE = [
+      '..w..',
+      '..y..',
+      'wywyw',
+      '..y..',
+      '..w..'
+    ];
+
+    // =========================================================================
+    // VIEWPORT & INTEGER PIXEL SCALING (DPR-AWARE, RAZOR SHARP)
+    // =========================================================================
+    var vw = 96;
+    var vh = 160;
+    var physScale = 4;
+    var cssW = 390;
+    var cssH = 844;
+    var dpr = 1;
+    var isLandscape = false;
+
+    function resize() {
+      cssW = Math.max(240, window.innerWidth || document.documentElement.clientWidth);
+      cssH = Math.max(240, window.innerHeight || document.documentElement.clientHeight);
+      dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+      isLandscape = cssW > cssH * 1.08;
+
+      // Target virtual dimensions so two 32x48 characters are hero-sized in both portrait & landscape
+      var minVW = isLandscape ? 136 : 94;
+      var minVH = isLandscape ? 104 : 132;
+      var targetCssScale = Math.min(cssW / minVW, cssH / minVH);
+      physScale = Math.max(2, Math.floor(targetCssScale * dpr));
+
+      var physW = Math.round(cssW * dpr);
+      var physH = Math.round(cssH * dpr);
+
+      vw = Math.ceil(physW / physScale);
+      vh = Math.ceil(physH / physScale);
+
+      canvas.width = physW;
+      canvas.height = physH;
+      buf.width = vw;
+      buf.height = vh;
+
+      ctx.imageSmoothingEnabled = false;
+      bctx.imageSmoothingEnabled = false;
+
+      initParticlesIfNeeded();
+    }
+
+    // =========================================================================
+    // SCENE STATE & 10 FPS STEPPED ANIMATION
+    // =========================================================================
+    var tick = 0;
+    var STEP_MS = 100; // Strict 10 FPS stepped retro cadence
+    var lastTime = 0;
+    var acc = 0;
+
+    // Independent blink timers
+    var boyBlink = 0;
+    var boyNextBlink = 28;
+    var girlBlink = 0;
+    var girlNextBlink = 19;
+
+    // Periodic affectionate state: 'idle' | 'hug' (every 8-10s for 3.6s)
+    var HUG_DURATION = 36; // 3.6s at 10 FPS (3-4s)
+    var moodState = 'idle';
+    var moodTimer = 84; // 8.4s until first automatic hug
+    var moodDuration = 0;
+
+    // Periodic idle mutual glance (ara sıra birbirine bakma)
+    var lookTimer = 0;
+    var nextLookTick = 34;
+
+    var hasTappedOnce = false;
+
+    function startHug() {
+      moodState = 'hug';
+      moodDuration = HUG_DURATION;
+      lookTimer = 0;
+      moodTimer = 80 + Math.floor(Math.random() * 21); // 8.0-10.0s until next auto hug
+    }
+
+    // Clouds, stars, outside falling leaves, indoor dust motes, floating hearts
+    var clouds = [];
+    var stars = [];
+    var leaves = [];
+    var dust = [];
+    var hearts = [];
+    var sparkles = [];
+    var particlesReady = false;
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function initParticlesIfNeeded() {
+      if (particlesReady) return;
+      particlesReady = true;
+
+      clouds = [
+        { x: 4, y: 18, w: 18, speed: 0.14, layer: 0 },
+        { x: 34, y: 28, w: 14, speed: 0.10, layer: 1 },
+        { x: 20, y: 11, w: 12, speed: 0.18, layer: 0 },
+        { x: 52, y: 22, w: 16, speed: 0.12, layer: 1 }
+      ];
+
+      stars = [];
+      for (var i = 0; i < 16; i++) {
+        stars.push({
+          rx: Math.random(),
+          ry: Math.random() * 0.42,
+          phase: Math.floor(Math.random() * 24),
+          big: i % 4 === 0
+        });
+      }
+
+      leaves = [];
+      for (var j = 0; j < 7; j++) {
+        leaves.push({
+          rx: Math.random(),
+          ry: Math.random(),
+          vx: -0.25 - Math.random() * 0.2,
+          vy: 0.28 + Math.random() * 0.18,
+          phase: Math.floor(Math.random() * 12),
+          color: j % 2 === 0 ? '#F2A365' : '#E87A5D'
+        });
+      }
+
+      dust = [];
+      for (var k = 0; k < 10; k++) {
+        dust.push({
+          rx: Math.random(),
+          ry: 0.15 + Math.random() * 0.6,
+          phase: Math.floor(Math.random() * 20)
+        });
+      }
+    }
+
+    function spawnHeart(x, y, vx, vy, colorSet, life) {
+      if (hearts.length > 48) hearts.shift();
+      hearts.push({
+        x: x,
+        y: y,
+        vx: vx,
+        vy: vy,
+        life: life || 24,
+        maxLife: life || 24,
+        phase: Math.floor(Math.random() * 10),
+        palette: colorSet || { o: '#5C1327', P: '#FF4F70', W: '#FFD0DC' }
+      });
+    }
+
+    function spawnSparkle(x, y, vx, vy, life) {
+      if (sparkles.length > 36) sparkles.shift();
+      sparkles.push({
+        x: x,
+        y: y,
+        vx: vx,
+        vy: vy,
+        life: life || 12,
+        maxLife: life || 12
+      });
+    }
+
+    function triggerTap(clientX, clientY) {
+      if (!hasTappedOnce) {
+        hasTappedOnce = true;
+        tapHintEl.classList.add('hidden');
+      }
+
+      var rect = canvas.getBoundingClientRect();
+      var vx = Math.round(((clientX - rect.left) / rect.width) * vw);
+      var vy = Math.round(((clientY - rect.top) / rect.height) * vh);
+
+      // Heart burst at tap point!
+      var palettes = [
+        { o: '#5C1327', P: '#FF4F70', W: '#FFD2DE' },
+        { o: '#6B2239', P: '#FF85A2', W: '#FFEAF0' },
+        { o: '#6E3519', P: '#FF8C52', W: '#FFE3B8' },
+        { o: '#4B2A59', P: '#D69CE8', W: '#F9EBFF' }
+      ];
+      var count = 7;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + rand(-0.25, 0.25);
+        var spd = rand(0.9, 2.0);
+        spawnHeart(
+          vx - 3,
+          vy - 3,
+          Math.cos(ang) * spd,
+          Math.sin(ang) * spd - 0.85,
+          palettes[i % palettes.length],
+          16 + Math.floor(Math.random() * 10)
+        );
+      }
+      for (var s = 0; s < 5; s++) {
+        var sang = rand(0, Math.PI * 2);
+        spawnSparkle(
+          vx - 2,
+          vy - 2,
+          Math.cos(sang) * rand(1.1, 2.4),
+          Math.sin(sang) * rand(1.1, 2.4) - 0.4,
+          9 + Math.floor(Math.random() * 5)
+        );
+      }
+
+      // Immediately trigger cozy hug + hearts above the couple!
+      startHug();
+      var layout = getLayout();
+      for (var ch = 0; ch < 3; ch++) {
+        spawnHeart(
+          layout.centerX - 10 + ch * 8,
+          layout.groundY - 36 - (ch % 2) * 3,
+          (ch - 1) * 0.22,
+          -0.75 - Math.random() * 0.2,
+          palettes[ch % palettes.length],
+          22 + Math.floor(Math.random() * 6)
+        );
+      }
+    }
+
+    // Touch / pointer only (no hover)
+    canvas.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      triggerTap(e.clientX, e.clientY);
+    }, { passive: false });
+
+    // =========================================================================
+    // PIXEL DRAWING HELPERS
+    // =========================================================================
+    function px(x, y, w, h, color) {
+      bctx.fillStyle = color;
+      bctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawSprite(rows, palette, x, y, startRow, endRow) {
+      var r0 = startRow || 0;
+      var r1 = endRow !== undefined ? endRow : rows.length;
+      var ox = Math.round(x);
+      var oy = Math.round(y);
+      for (var r = r0; r < r1; r++) {
+        var line = rows[r];
+        for (var c = 0; c < line.length; c++) {
+          var ch = line[c];
+          if (ch === '.') continue;
+          var col = palette[ch];
+          if (!col) continue;
+          bctx.fillStyle = col;
+          bctx.fillRect(ox + c, oy + r, 1, 1);
+        }
+      }
+    }
+
+    // =========================================================================
+    // BACKGROUND RENDERER (Photo-inspired cozy room + orange neon + balcony window)
+    // =========================================================================
+    function getLayout() {
+      // Reserve bottom space for retro nameplate (safe-area friendly)
+      var floorRatio = isLandscape ? 0.65 : 0.72;
+      var groundY = Math.round(vh * floorRatio);
+      var centerX = Math.round(vw * 0.5);
+      return {
+        groundY: groundY,
+        centerX: centerX
+      };
+    }
+
+    function drawBackground(layout) {
+      var groundY = layout.groundY;
+      var wallBottom = groundY - 4;
+
+      // 1. Cozy warm cream plaster wall with subtle colorful wallpaper stripe accents
+      px(0, 0, vw, wallBottom, '#EDE0CB');
+      // Subtle warm wainscoting / lower wall accent band for cozy depth
+      var wainscotY = Math.max(24, wallBottom - 22);
+      px(0, wainscotY, vw, wallBottom - wainscotY, '#E3D0B6');
+      px(0, wainscotY, vw, 1, '#F6ECE0');
+      px(0, wainscotY + 1, vw, 1, '#CDB79A');
+      // Soft vertical wallpaper stripes on upper wall
+      bctx.fillStyle = 'rgba(255, 250, 240, 0.35)';
+      for (var sx0 = 4; sx0 < vw; sx0 += 12) {
+        bctx.fillRect(sx0, 7, 4, wainscotY - 7);
+      }
+      // Ceiling crown molding
+      px(0, 0, vw, 5, '#F7EFE2');
+      px(0, 5, vw, 1, '#D1BFA4');
+      px(0, 6, vw, 1, '#E2D2B9');
+
+      // 2. Large bright balcony window on the RIGHT (matching the photo!)
+      var winX = Math.round(vw * (isLandscape ? 0.62 : 0.56));
+      var winY = Math.max(12, Math.round(vh * 0.09));
+      var winW = Math.max(30, vw - winX - (isLandscape ? 12 : 6));
+      var winH = Math.max(44, wallBottom - winY - 14);
+
+      // Outer window shadow on wall
+      px(winX - 2, winY + 2, winW + 4, winH + 2, '#C8B498');
+
+      // Inside window: Dreamy pastel sunset-to-twilight sky
+      var ix = winX + 3;
+      var iy = winY + 3;
+      var iw = winW - 6;
+      var ih = winH - 6;
+
+      var skyBands = ['#5A5487', '#7A6391', '#AD7494', '#DE8D85', '#F3B287', '#FCE0A2'];
+      var bandH = Math.ceil(ih / skyBands.length);
+      for (var b = 0; b < skyBands.length; b++) {
+        var by = iy + b * bandH;
+        var bh = Math.min(bandH, iy + ih - by);
+        if (bh > 0) {
+          px(ix, by, iw, bh, skyBands[b]);
+          if (b > 0) {
+            bctx.fillStyle = skyBands[b - 1];
+            for (var dx = 0; dx < iw; dx += 2) {
+              bctx.fillRect(ix + dx, by, 1, 1);
+            }
+          }
+        }
+      }
+
+      // Twinkling pixel stars in upper twilight sky
+      for (var st = 0; st < stars.length; st++) {
+        var s = stars[st];
+        var sx = ix + Math.floor(s.rx * (iw - 2)) + 1;
+        var sy = iy + Math.floor(s.ry * ih) + 1;
+        var blinkOn = ((tick + s.phase) % 16) < 11;
+        if (!blinkOn) continue;
+        px(sx, sy, 1, 1, '#FFF8E8');
+        if (s.big && ((tick + s.phase) % 16) < 5) {
+          px(sx - 1, sy, 3, 1, '#FFE6B8');
+          px(sx, sy - 1, 1, 3, '#FFE6B8');
+          px(sx, sy, 1, 1, '#FFFFFF');
+        }
+      }
+
+      // Soft glowing pixel sun low near horizon
+      var sunX = ix + Math.round(iw * 0.66);
+      var sunY = iy + Math.round(ih * 0.62);
+      px(sunX - 3, sunY - 2, 7, 5, '#FFE8B8');
+      px(sunX - 2, sunY - 3, 5, 7, '#FFE8B8');
+      px(sunX - 2, sunY - 2, 5, 5, '#FFF9E2');
+
+      // Slowly drifting layered pixel clouds & outside scenery clipped to pane
+      bctx.save();
+      bctx.beginPath();
+      bctx.rect(ix, iy, iw, ih);
+      bctx.clip();
+
+      for (var ci = 0; ci < clouds.length; ci++) {
+        var cl = clouds[ci];
+        var cx = ix + Math.round(((cl.x % (iw + 28)) + (iw + 28)) % (iw + 28)) - 16;
+        var cy = iy + Math.min(ih - 18, Math.round(cl.y * (ih / 68)));
+        var cTop = cl.layer === 0 ? '#FFF1DE' : '#F8CEBE';
+        var cBot = cl.layer === 0 ? '#F2BEAF' : '#D598A5';
+        px(cx + 2, cy - 2, cl.w - 4, 2, cTop);
+        px(cx, cy, cl.w, 3, cTop);
+        px(cx + 1, cy + 2, cl.w - 2, 2, cBot);
+      }
+
+      // Distant dusk rooftops & glowing tiny apartment windows outside
+      var horY = iy + ih - 9;
+      px(ix, horY + 3, iw, 7, '#584B6E');
+      for (var bx = 0; bx < iw; bx += 6) {
+        var bh2 = 3 + ((bx * 7) % 6);
+        px(ix + bx, horY + 4 - bh2, 5, bh2 + 5, '#4A3F61');
+        if (bx % 12 === 0 && bh2 > 4) {
+          px(ix + bx + 1, horY + 5 - bh2, 1, 1, '#FFE199');
+          px(ix + bx + 3, horY + 7 - bh2, 1, 1, '#FFE199');
+        }
+      }
+
+      // Gently falling golden/coral leaves drifting past window
+      for (var li = 0; li < leaves.length; li++) {
+        var lf = leaves[li];
+        var lfx = ix + Math.round(lf.rx * iw);
+        var lfy = iy + Math.round(lf.ry * ih);
+        var sway = ((tick + lf.phase) % 8) < 4 ? 0 : 1;
+        px(lfx + sway, lfy, 2, 1, lf.color);
+        px(lfx + sway + 1, lfy + 1, 1, 1, '#FFD59A');
+      }
+
+      // Subtle diagonal glass glare lines
+      bctx.fillStyle = 'rgba(255, 250, 240, 0.16)';
+      for (var g = 0; g < 16; g++) {
+        bctx.fillRect(ix + 3 + g, iy + 18 - g, 2, 1);
+        bctx.fillRect(ix + 10 + g, iy + 22 - g, 1, 1);
+      }
+      bctx.restore();
+
+      // Silver-white aluminum balcony window frame
+      px(winX, winY, winW, 3, '#E8EEF3');
+      px(winX, winY + winH - 3, winW, 3, '#C4CFD9');
+      px(winX, winY, 3, winH, '#DFE6EC');
+      px(winX + winW - 3, winY, 3, winH, '#B4C0CC');
+      var mullX = ix + Math.round(iw * 0.54);
+      px(mullX, iy, 2, ih, '#DCE4EB');
+      px(mullX + 1, iy, 1, ih, '#9BA7B4');
+      px(winX, winY, winW, 1, '#98A4B1');
+      px(winX, winY + winH - 1, winW, 1, '#84909E');
+      px(winX, winY, 1, winH, '#98A4B1');
+
+      // Colorful coral-rose curtains framing the window!
+      var rodY = winY - 2;
+      px(winX - 4, rodY, winW + 8, 1, '#5C4438');
+      px(winX - 5, rodY, 2, 2, '#D9A44E'); // gold finial left
+      px(winX + winW + 3, rodY, 2, 2, '#D9A44E'); // gold finial right
+      // Left & right tied curtains
+      var curtH = winH + 4;
+      for (var cy0 = 0; cy0 < curtH; cy0++) {
+        var pinch = Math.abs(cy0 - Math.round(curtH * 0.58)) < 6 ? 1 : 0;
+        var cw = 4 - pinch;
+        // Left curtain drape
+        px(winX - 3, winY + cy0, cw, 1, '#E06D7E');
+        px(winX - 2, winY + cy0, 1, 1, '#F296A4');
+        px(winX - 3, winY + cy0, 1, 1, '#B84D5E');
+        // Right curtain drape
+        px(winX + winW + 3 - cw, winY + cy0, cw, 1, '#E06D7E');
+        px(winX + winW + 2 - cw, winY + cy0, 1, 1, '#F296A4');
+        px(winX + winW + 2, winY + cy0, 1, 1, '#B84D5E');
+      }
+      // Gold curtain tie-backs
+      var tieY = winY + Math.round(curtH * 0.58);
+      px(winX - 3, tieY, 4, 2, '#F0BE5C');
+      px(winX + winW - 1, tieY, 4, 2, '#F0BE5C');
+
+      // Windowsill + lively plants + steaming coffee mug!
+      px(winX - 3, winY + winH, winW + 6, 3, '#F6EFE5');
+      px(winX - 3, winY + winH + 3, winW + 6, 1, '#BFA98E');
+      // Right potted leafy plant
+      var potX = winX + winW - 12;
+      var potY = winY + winH - 5;
+      px(potX + 2, potY - 3, 2, 3, '#4E9A5C');
+      px(potX + 4, potY - 5, 2, 5, '#76C473');
+      px(potX, potY - 2, 2, 2, '#64B268');
+      px(potX + 6, potY - 2, 2, 2, '#4E9A5C');
+      px(potX + 1, potY, 6, 1, '#DC7B58');
+      px(potX + 2, potY + 1, 4, 4, '#BF5F42');
+      px(potX + 2, potY + 1, 1, 4, '#E88E6B');
+      // Cute blooming mini cactus in teal pot on left side of sill
+      if (winW >= 28) {
+        var cacX = winX + 4;
+        var cacY = winY + winH - 4;
+        px(cacX + 1, cacY - 3, 3, 3, '#58A866');
+        px(cacX + 2, cacY - 4, 1, 1, '#FF6B94'); // tiny pink cactus bloom!
+        px(cacX, cacY, 5, 1, '#4BA6A8');
+        px(cacX + 1, cacY + 1, 3, 3, '#3B8A8D');
+        // Cozy mustard mug with animated pixel steam
+        var mugX = winX + 12;
+        var mugY = winY + winH - 4;
+        if (mugX + 6 < potX) {
+          px(mugX, mugY, 4, 4, '#F2BE54');
+          px(mugX + 4, mugY + 1, 1, 2, '#D99E38');
+          px(mugX + 1, mugY, 2, 1, '#FFF3D4');
+          var stOff = (tick % 8) < 4 ? 0 : 1;
+          px(mugX + 1 + stOff, mugY - 2, 1, 1, 'rgba(255,255,255,0.75)');
+          px(mugX + 2 - stOff, mugY - 4, 1, 1, 'rgba(255,255,255,0.55)');
+        }
+      }
+
+      // 3. COLORFUL FAIRY STRING LIGHTS draped across the top wall!
+      var bulbColors = ['#FF6B8B', '#FFD166', '#6CE5B1', '#8ECAE6', '#C78BFF', '#FF8E53'];
+      var wireEnd = winX - 6;
+      if (wireEnd > 18) {
+        for (var wx = 2; wx < wireEnd; wx++) {
+          var sag = Math.round(Math.sin((wx / wireEnd) * Math.PI) * 5);
+          px(wx, 8 + sag, 1, 1, '#6B564C');
+          if (wx % 7 === 4) {
+            var bi = Math.floor(wx / 7) % bulbColors.length;
+            var bright = ((tick + bi * 3) % 12) < 7;
+            var bc = bulbColors[bi];
+            px(wx, 9 + sag, 2, 2, bc);
+            if (bright) {
+              px(wx, 9 + sag, 1, 1, '#FFFDF5');
+              bctx.fillStyle = 'rgba(255, 240, 190, 0.25)';
+              bctx.fillRect(wx - 1, 8 + sag, 4, 4);
+            }
+          }
+        }
+      }
+
+      // 4. COLORFUL FLOATING BOOKSHELF + TRAILING PLANT + GALLERY WALL (Upper Left!)
+      var leftWallW = winX - 6;
+      var shelfX = Math.max(4, Math.round(leftWallW * 0.1));
+      var shelfY = Math.max(22, Math.round(vh * (isLandscape ? 0.22 : 0.19)));
+      var shelfW = Math.min(34, Math.max(22, leftWallW - 10));
+
+      if (shelfX + shelfW < winX - 3 && shelfY + 18 < wallBottom - 28) {
+        // Warm wooden shelf & brackets
+        px(shelfX + 1, shelfY + 2, shelfW, 2, '#C8B498'); // shadow
+        px(shelfX, shelfY, shelfW, 2, '#9E6440');
+        px(shelfX, shelfY, shelfW, 1, '#BA7D54');
+        px(shelfX + 3, shelfY + 2, 2, 2, '#6E4229');
+        px(shelfX + shelfW - 5, shelfY + 2, 2, 2, '#6E4229');
+
+        // Colorful pixel books on shelf (coral, mustard, teal, lavender, mint!)
+        px(shelfX + 2, shelfY - 7, 3, 7, '#E85D75'); // coral book
+        px(shelfX + 3, shelfY - 6, 1, 5, '#FF99AC');
+        px(shelfX + 5, shelfY - 8, 3, 8, '#4BA8A8'); // teal tall book
+        px(shelfX + 6, shelfY - 7, 1, 6, '#84D2D2');
+        px(shelfX + 8, shelfY - 6, 3, 6, '#F2BE4B'); // mustard book
+        px(shelfX + 11, shelfY - 7, 3, 7, '#9B72CF'); // lavender book
+        // Leaning mint book
+        px(shelfX + 15, shelfY - 5, 2, 5, '#68C48B');
+        px(shelfX + 14, shelfY - 6, 2, 3, '#68C48B');
+
+        // Cute trailing ivy plant on right end of shelf!
+        var ivX = shelfX + shelfW - 7;
+        px(ivX, shelfY - 4, 5, 4, '#F5F0E6'); // white ceramic pot
+        px(ivX, shelfY - 2, 5, 1, '#E86F5C'); // coral stripe on pot
+        px(ivX - 1, shelfY - 6, 7, 2, '#54A660');
+        px(ivX + 1, shelfY - 7, 4, 2, '#7CD47B');
+        // Cascading vine leaves hanging down past shelf!
+        var vineSway = (tick % 16) < 8 ? 0 : 1;
+        px(ivX + 4, shelfY - 3, 2, 4, '#4E9A5A');
+        px(ivX + 5, shelfY + 1, 2, 3, '#6BC472');
+        px(ivX + 4 + vineSway, shelfY + 4, 2, 3, '#54A660');
+        px(ivX + 5 + vineSway, shelfY + 7, 1, 2, '#86DE83');
+      }
+
+      // Colorful Gallery Art Frames below shelf (left wall!)
+      var artY = shelfY + 12;
+      var artX = shelfX + 1;
+      if (artY + 14 < groundY - 48 && artX + 28 < winX - 6) {
+        // Frame 1: Sunset Polaroid with pixel heart
+        px(artX + 1, artY + 1, 11, 13, '#C7B398');
+        px(artX, artY, 11, 13, '#FFFBF4');
+        px(artX + 2, artY + 2, 7, 7, '#7D6399');
+        px(artX + 2, artY + 6, 7, 3, '#F4A684');
+        px(artX + 4, artY + 4, 3, 2, '#FF5470');
+        px(artX + 5, artY + 6, 1, 1, '#FF5470');
+
+        // Frame 2: Colorful retro abstract poster (teal, coral, mustard!)
+        var f2x = artX + 14;
+        var f2y = artY + 2;
+        px(f2x + 1, f2y + 1, 12, 11, '#C7B398');
+        px(f2x, f2y, 12, 11, '#4C364F'); // dark plum frame
+        px(f2x + 1, f2y + 1, 10, 9, '#FFF5E4');
+        px(f2x + 2, f2y + 2, 4, 4, '#FF6B7B'); // coral sun
+        px(f2x + 6, f2y + 2, 4, 3, '#F6C65B'); // gold block
+        px(f2x + 2, f2y + 6, 8, 3, '#48A9A6'); // teal waves
+        px(f2x + 5, f2y + 5, 4, 2, '#9D75CB'); // lilac accent
+      }
+
+      // 5. SIGNATURE PHOTO DETAIL: Glowing red-orange neon light strip + neon heart behind them!
+      var neonPulse = (tick % 16) < 8 ? 0 : 1;
+      var neonW = Math.min(24, Math.max(15, winX - 24));
+      var neonX = Math.min(layout.centerX - 16, winX - neonW - 8);
+      neonX = Math.max(14, neonX);
+      var neonY = Math.max(artY + 18, groundY - (isLandscape ? 54 : 60));
+      if (neonY > groundY - 46) neonY = groundY - 54;
+
+      var haloAlpha = neonPulse ? 0.25 : 0.17;
+      bctx.fillStyle = 'rgba(255, 86, 46, ' + haloAlpha + ')';
+      bctx.fillRect(neonX - 6, neonY - 6, neonW + 12, 15);
+      bctx.fillStyle = 'rgba(255, 132, 66, ' + (haloAlpha + 0.08) + ')';
+      bctx.fillRect(neonX - 3, neonY - 3, neonW + 6, 9);
+      px(neonX, neonY, neonW, 3, '#FF4D2B');
+      px(neonX + 1, neonY + 1, neonW - 2, 1, neonPulse ? '#FFF4CE' : '#FFD28E');
+      // Glowing neon pixel heart beside tube
+      var nhx = neonX - 9;
+      var nhy = neonY - 2;
+      if (nhx > 2) {
+        px(nhx + 1, nhy, 2, 1, '#FF5B3B');
+        px(nhx + 4, nhy, 2, 1, '#FF5B3B');
+        px(nhx, nhy + 1, 7, 2, '#FF5B3B');
+        px(nhx + 1, nhy + 1, 2, 1, '#FFD99E');
+        px(nhx + 1, nhy + 3, 5, 1, '#FF5B3B');
+        px(nhx + 2, nhy + 4, 3, 1, '#FF5B3B');
+        px(nhx + 3, nhy + 5, 1, 1, '#FF5B3B');
+      }
+
+      // 6. COZY COLORFUL FURNITURE ALONG THE ROOM WALL!
+      // Left side: Retro Vinyl Turntable Cabinet + Colorful Records + Lava Lamp!
+      var cabW = 20;
+      var cabH = 18;
+      var cabX = isLandscape ? Math.max(10, layout.centerX - 64) : 3;
+      var cabY = wallBottom - cabH + 3;
+      // Draw cabinet nicely behind/left of boy (or full view in landscape)
+      px(cabX, cabY, cabW, cabH, '#A6653E');
+      px(cabX, cabY, cabW, 2, '#C98456'); // wooden top highlight
+      px(cabX + 2, cabY + 4, cabW - 4, 11, '#593322'); // inner shelf bay
+      // Colorful vinyl record spines inside cabinet!
+      var vCols = ['#FF5E7E', '#FFD166', '#56CFE1', '#9B72CF', '#6EE7B7', '#FF9F68', '#F472B6', '#60A5FA'];
+      for (var vi = 0; vi < vCols.length; vi++) {
+        px(cabX + 3 + vi * 2, cabY + 5, 1, 10, vCols[vi]);
+      }
+      // Cabinet legs
+      px(cabX + 2, cabY + cabH, 2, 3, '#6E3F24');
+      px(cabX + cabW - 4, cabY + cabH, 2, 3, '#6E3F24');
+      // Retro teal turntable player on top of cabinet!
+      px(cabX + 2, cabY - 3, 11, 3, '#47A8AC');
+      px(cabX + 3, cabY - 4, 9, 1, '#26232D'); // spinning black vinyl disc
+      px(cabX + 6 + ((tick % 4) < 2 ? 0 : 1), cabY - 4, 2, 1, '#FF6B8B'); // spinning pink label
+      // Tiny glowing pastel pink/gold lava lamp beside turntable!
+      px(cabX + 14, cabY - 1, 4, 1, '#D8A24A');
+      px(cabX + 15, cabY - 7, 2, 6, '#FF75A0');
+      px(cabX + 15, cabY - 5 + ((tick % 12) < 6 ? 0 : 1), 2, 2, '#FFE066');
+      px(cabX + 15, cabY - 8, 2, 1, '#D8A24A');
+
+      // Tall lush potted Monstera / floor plant on the far right corner!
+      var mpX = vw - 13;
+      var mpY = wallBottom - 9;
+      if (mpX > layout.centerX + 26) {
+        // Lush layered green leaves
+        px(mpX + 2, mpY - 12, 4, 4, '#448F55');
+        px(mpX - 1, mpY - 9, 5, 4, '#5BB368');
+        px(mpX + 5, mpY - 10, 5, 4, '#6EC776');
+        px(mpX + 1, mpY - 6, 7, 5, '#4E9E5E');
+        px(mpX + 4, mpY - 14, 3, 3, '#7BD67F');
+        // Stems
+        px(mpX + 4, mpY - 5, 1, 5, '#3A7A48');
+        px(mpX + 2, mpY - 3, 1, 3, '#3A7A48');
+        // Colorful patterned ceramic floor pot (terracotta + cream zigzag)
+        px(mpX + 1, mpY, 7, 1, '#E07A5F');
+        px(mpX + 1, mpY + 1, 7, 8, '#C9634A');
+        px(mpX + 2, mpY + 3, 5, 1, '#FFF1D6');
+        px(mpX + 2, mpY + 6, 5, 1, '#4BA8A8');
+      }
+
+      // 7. Wooden baseboard & cozy honey-oak floor
+      px(0, wallBottom, vw, 4, '#A87D5A');
+      px(0, wallBottom, vw, 1, '#CEA580');
+      px(0, wallBottom + 3, vw, 1, '#75533A');
+
+      var floorY = groundY;
+      var floorH = vh - floorY;
+      px(0, floorY, vw, floorH, '#C2946B');
+
+      for (var fy = floorY + 5; fy < vh; fy += 6) {
+        px(0, fy, vw, 1, '#A1744F');
+        var offset = ((fy - floorY) * 7) % 22;
+        for (var fx = offset; fx < vw; fx += 22) {
+          px(fx, fy - 5, 1, 5, '#AB7D57');
+        }
+      }
+
+      // Warm golden sunset lightbeam cast from window onto floor
+      bctx.fillStyle = 'rgba(255, 224, 168, 0.24)';
+      for (var ly = 0; ly < Math.min(28, floorH); ly++) {
+        bctx.fillRect(winX - 10 - Math.floor(ly * 0.5), floorY + ly, winW + 6, 1);
+      }
+
+      // 8. VIBRANT BOHO PIXEL RUG under the couple (coral, lilac, mustard & teal pattern!)
+      var rugW = 78;
+      var rugH = 16;
+      var rugX = layout.centerX - Math.round(rugW / 2);
+      var rugY = floorY + 2;
+      px(rugX, rugY, rugW, rugH, '#D95D78');          // warm coral-berry outer border
+      px(rugX + 2, rugY + 2, rugW - 4, rugH - 4, '#F5C45E'); // golden mustard inner trim
+      px(rugX + 4, rugY + 3, rugW - 8, rugH - 6, '#EBDCF2'); // soft pastel lilac center
+      px(rugX + 6, rugY + 5, rugW - 12, rugH - 10, '#FAF2FD');
+      // Colorful tiny geometric boho motifs along rug edges
+      for (var rx = rugX + 6; rx < rugX + rugW - 7; rx += 8) {
+        px(rx, rugY + 3, 2, 1, '#4BA8A8');
+        px(rx + 4, rugY + rugH - 4, 2, 1, '#4BA8A8');
+        px(rx + 2, rugY + 1, 2, 1, '#FF96AD');
+        px(rx + 2, rugY + rugH - 2, 2, 1, '#FF96AD');
+      }
+      // Cream woven rug fringes
+      for (var fr = 1; fr < rugH - 1; fr += 2) {
+        px(rugX - 2, rugY + fr, 2, 1, '#FFF4E6');
+        px(rugX + rugW, rugY + fr, 2, 1, '#FFF4E6');
+      }
+
+      // 9. ADORABLE SLEEPING ORANGE PIXEL CAT on a mint cushion on the floor!
+      var catX = isLandscape ? (layout.centerX + 44) : Math.min(vw - 16, layout.centerX + 18);
+      var catY = isLandscape ? (floorY + 6) : (rugY + rugH + 3);
+      if (catY + 9 < vh - 20 && catX + 13 < vw - 2) {
+        var catBreath = (tick % 14) < 7 ? 0 : 1;
+        // Mint round floor cushion
+        px(catX - 1, catY + 4, 14, 5, '#4BA8A8');
+        px(catX, catY + 3, 12, 5, '#76CECA');
+        px(catX + 1, catY + 4, 10, 3, '#A2E5E2');
+        // Curled-up orange tabby cat
+        px(catX + 1, catY + 1 + catBreath, 8, 4, '#E88B44');
+        px(catX + 2, catY + catBreath, 6, 4, '#F5A55C');
+        // Tabby stripes
+        px(catX + 4, catY + catBreath, 1, 2, '#C76928');
+        px(catX + 6, catY + catBreath, 1, 2, '#C76928');
+        // Cute cat ears + closed sleepy eye
+        px(catX + 1, catY - 1 + catBreath, 2, 2, '#E88B44');
+        px(catX + 4, catY - 1 + catBreath, 2, 2, '#E88B44');
+        px(catX + 2, catY + 2 + catBreath, 2, 1, '#3B2316'); // sleepy eye
+        // Gently flicking tail tip!
+        var tailWag = (tick % 10) < 5 ? 0 : -1;
+        px(catX + 9, catY + 3, 2, 2, '#E88B44');
+        px(catX + 10, catY + 2 + tailWag, 2, 1, '#FFE3C2');
+      }
+
+      // 10. BIG COZY PIXEL ART SOFA (centered on boho rug, with pillows & draped blanket)
+      drawSofa(layout);
+
+      // Floating warm sunlit dust motes indoors
+      for (var d = 0; d < dust.length; d++) {
+        var dm = dust[d];
+        var dmx = Math.round(dm.rx * vw);
+        var dmy = Math.round(dm.ry * wallBottom) + (((tick + dm.phase) % 12) < 6 ? 0 : 1);
+        if (((tick + dm.phase) % 10) < 6) {
+          px(dmx, dmy, 1, 1, 'rgba(255, 245, 215, 0.72)');
+        }
+      }
+    }
+
+    function drawSofa(layout) {
+      var sofaW = 70;
+      var sofaX = layout.centerX - Math.round(sofaW / 2);
+      var seatY = layout.groundY + 1;
+      var backTop = seatY - 17;
+
+      // Soft contact shadow under couch on rug
+      bctx.fillStyle = 'rgba(46, 26, 54, 0.34)';
+      bctx.fillRect(sofaX + 1, seatY + 10, sofaW - 2, 3);
+
+      // Wooden mid-century legs
+      px(sofaX + 5, seatY + 8, 3, 4, '#5C3722');
+      px(sofaX + 6, seatY + 8, 1, 3, '#8C5838');
+      px(sofaX + sofaW - 8, seatY + 8, 3, 4, '#5C3722');
+      px(sofaX + sofaW - 7, seatY + 8, 1, 3, '#8C5838');
+
+      // High plush backrest with pixel outline & soft cushions
+      px(sofaX + 4, backTop - 1, sofaW - 8, 19, '#4A2E1A'); // dark crisp outline
+      px(sofaX + 5, backTop, sofaW - 10, 17, '#E8AF48');    // warm mustard-gold base
+      px(sofaX + 6, backTop + 1, sofaW - 12, 4, '#F6CE74'); // plush top sheen
+      px(sofaX + 5, backTop + 13, sofaW - 10, 4, '#D1932E');// lower backrest shadow
+      // Center vertical cushion seam + subtle tufted buttons
+      px(layout.centerX, backTop + 1, 1, 16, '#BA7E22');
+      px(sofaX + 18, backTop + 6, 2, 2, '#B87B20');
+      px(sofaX + 18, backTop + 6, 1, 1, '#F6CE74');
+      px(sofaX + sofaW - 20, backTop + 6, 2, 2, '#B87B20');
+      px(sofaX + sofaW - 20, backTop + 6, 1, 1, '#F6CE74');
+
+      // Plush seat cushions (double divided)
+      px(sofaX + 4, seatY - 1, sofaW - 8, 10, '#4A2E1A');
+      px(sofaX + 5, seatY, sofaW - 10, 5, '#F0BC56');       // top seat cushion
+      px(sofaX + 6, seatY + 1, sofaW - 12, 2, '#F9D889');   // cushion highlight
+      px(layout.centerX, seatY, 1, 5, '#C78A28');           // cushion divide
+      px(sofaX + 5, seatY + 5, sofaW - 10, 3, '#C78A28');   // lower couch apron
+      px(sofaX + 5, seatY + 5, sofaW - 10, 1, '#A8701E');
+
+      // Left & right rounded armrests
+      px(sofaX, seatY - 9, 7, 18, '#4A2E1A');
+      px(sofaX + 1, seatY - 8, 5, 16, '#DDA13B');
+      px(sofaX + 2, seatY - 7, 3, 4, '#F6CE74');
+      px(sofaX + 1, seatY + 4, 5, 4, '#BD8124');
+
+      px(sofaX + sofaW - 7, seatY - 9, 7, 18, '#4A2E1A');
+      px(sofaX + sofaW - 6, seatY - 8, 5, 16, '#DDA13B');
+      px(sofaX + sofaW - 5, seatY - 7, 3, 4, '#F6CE74');
+      px(sofaX + sofaW - 6, seatY + 4, 5, 4, '#BD8124');
+
+      // Cozy throw pillows tucked in couch corners!
+      // Left coral-berry pillow
+      px(sofaX + 6, seatY - 10, 9, 10, '#4A2E1A');
+      px(sofaX + 7, seatY - 9, 7, 8, '#E8637C');
+      px(sofaX + 8, seatY - 8, 4, 4, '#FF8FA3');
+      px(sofaX + 7, seatY - 3, 7, 2, '#BF445B');
+      px(sofaX + 10, seatY - 5, 1, 1, '#FFF1DF'); // tiny button
+
+      // Right teal-mint pillow
+      px(sofaX + sofaW - 15, seatY - 10, 9, 10, '#4A2E1A');
+      px(sofaX + sofaW - 14, seatY - 9, 7, 8, '#4BA8A8');
+      px(sofaX + sofaW - 13, seatY - 8, 4, 4, '#7CD4D4');
+      px(sofaX + sofaW - 14, seatY - 3, 7, 2, '#347C7E');
+      px(sofaX + sofaW - 11, seatY - 5, 1, 1, '#FFF1DF');
+
+      // Knitted pastel striped throw blanket draped casually over right armrest!
+      var blX = sofaX + sofaW - 8;
+      var blY = seatY - 9;
+      px(blX, blY, 8, 17, '#4A2E1A');
+      px(blX + 1, blY + 1, 6, 3, '#E8D2F2'); // soft lilac knit
+      px(blX + 1, blY + 4, 6, 2, '#FFF4E4'); // cream stripe
+      px(blX + 1, blY + 6, 6, 3, '#F28A9B'); // warm coral stripe
+      px(blX + 1, blY + 9, 6, 2, '#FFF4E4'); // cream stripe
+      px(blX + 1, blY + 11, 6, 3, '#D2B2E4');// lilac knit
+      px(blX + 1, blY + 14, 6, 2, '#76CECA');// mint accent stripe
+      // Cute cream woven fringe tassels at bottom of blanket
+      px(blX + 1, blY + 17, 1, 2, '#FFF4E4');
+      px(blX + 3, blY + 17, 1, 2, '#FFF4E4');
+      px(blX + 5, blY + 17, 1, 2, '#FFF4E4');
+      px(blX + 7, blY + 17, 1, 1, '#FFF4E4');
+    }
+
+    function drawCoffeeTable(layout) {
+      var floorSpace = vh - layout.groundY;
+      var steamOff = (tick % 8) < 4 ? 0 : 1;
+      var flameFlick = (tick % 6) < 3 ? 0 : 1;
+
+      if (floorSpace >= 34 && !isLandscape) {
+        // Portrait: cozy low wooden coffee table right in front of the couch on the rug
+        var tx = layout.centerX - 18;
+        var ty = layout.groundY + 15;
+        // Shadow
+        bctx.fillStyle = 'rgba(42, 22, 48, 0.28)';
+        bctx.fillRect(tx + 1, ty + 6, 26, 2);
+        // Legs
+        px(tx + 2, ty + 4, 2, 4, '#5C3722');
+        px(tx + 24, ty + 4, 2, 4, '#5C3722');
+        // Tabletop
+        px(tx, ty, 28, 5, '#4A2E1A');
+        px(tx + 1, ty + 1, 26, 2, '#C88552');
+        px(tx + 1, ty + 3, 26, 1, '#9A5F38');
+        // Mug 1 (left - warm teal ceramic with rising steam)
+        px(tx + 4, ty - 3, 4, 4, '#4BA8A8');
+        px(tx + 8, ty - 2, 1, 2, '#347C7E');
+        px(tx + 5, ty - 3, 2, 1, '#D8F5F5');
+        px(tx + 5 + steamOff, ty - 5, 1, 1, 'rgba(255,255,255,0.78)');
+        px(tx + 6 - steamOff, ty - 7, 1, 1, 'rgba(255,255,255,0.52)');
+        // Mug 2 (center - soft pastel pink ceramic with rising steam)
+        px(tx + 12, ty - 3, 4, 4, '#F08094');
+        px(tx + 16, ty - 2, 1, 2, '#C4566A');
+        px(tx + 13, ty - 3, 2, 1, '#FFE6EC');
+        px(tx + 13 - steamOff, ty - 5, 1, 1, 'rgba(255,255,255,0.78)');
+        px(tx + 14 + steamOff, ty - 7, 1, 1, 'rgba(255,255,255,0.52)');
+        // Tiny warm glowing candle on coaster (right)
+        px(tx + 20, ty, 5, 1, '#6E4229');
+        px(tx + 21, ty - 3, 3, 3, '#FFF2DC');
+        px(tx + 22, ty - 5, 1, 2, flameFlick ? '#FFD166' : '#FF8C42');
+        bctx.fillStyle = 'rgba(255, 224, 130, 0.28)';
+        bctx.fillRect(tx + 20, ty - 6, 5, 4);
+      } else {
+        // Landscape: compact wooden side table beside the left armrest (zero overlap with footer)
+        var stX = Math.max(2, layout.centerX - 51);
+        var stY = layout.groundY + 3;
+        if (stX + 13 < layout.centerX - 35) {
+          px(stX + 1, stY + 4, 2, 6, '#5C3722');
+          px(stX + 10, stY + 4, 2, 6, '#5C3722');
+          px(stX, stY, 13, 4, '#4A2E1A');
+          px(stX + 1, stY + 1, 11, 2, '#C88552');
+          // Steaming coral mug on side table
+          px(stX + 2, stY - 3, 4, 4, '#F08094');
+          px(stX + 6, stY - 2, 1, 2, '#C4566A');
+          px(stX + 3, stY - 3, 2, 1, '#FFE6EC');
+          px(stX + 3 + steamOff, stY - 5, 1, 1, 'rgba(255,255,255,0.75)');
+          // Tiny warm candle
+          px(stX + 9, stY - 2, 2, 3, '#FFF2DC');
+          px(stX + 9, stY - 4, 2, 2, flameFlick ? '#FFD166' : '#FF8C42');
+        }
+      }
+    }
+
+    // =========================================================================
+    // SEATED COUPLE ON SOFA WITH IDLE GLANCING & CLEAR INTERLOCKING HUG
+    // =========================================================================
+    function drawSeatedBoyLegs(x, seatY) {
+      // Dark slate jeans seated on cushion + bent knees + white/grey sneakers on rug
+      // Seated thighs resting across seat cushion
+      px(x + 8, seatY - 1, 16, 4, '#1B1210');
+      px(x + 9, seatY, 14, 3, '#283040');
+      px(x + 10, seatY, 5, 2, '#3A4458');
+      px(x + 17, seatY, 5, 2, '#3A4458');
+      px(x + 15, seatY + 1, 2, 2, '#1B202C');
+      // Bent shins dropping over front cushion edge
+      px(x + 9, seatY + 3, 6, 6, '#1B1210');
+      px(x + 10, seatY + 3, 4, 5, '#283040');
+      px(x + 11, seatY + 3, 2, 3, '#3A4458');
+      px(x + 17, seatY + 3, 6, 6, '#1B1210');
+      px(x + 18, seatY + 3, 4, 5, '#283040');
+      px(x + 19, seatY + 3, 2, 3, '#3A4458');
+      // Sneaker cuffs & retro white/grey sneakers resting on boho rug
+      px(x + 8, seatY + 8, 7, 4, '#1B1210');
+      px(x + 9, seatY + 9, 5, 2, '#ECEFF4');
+      px(x + 9, seatY + 11, 5, 1, '#9AA3B2');
+      px(x + 17, seatY + 8, 7, 4, '#1B1210');
+      px(x + 18, seatY + 9, 5, 2, '#ECEFF4');
+      px(x + 18, seatY + 11, 5, 1, '#9AA3B2');
+    }
+
+    function drawSeatedGirlLegs(x, seatY) {
+      // Light-wash jeans seated on cushion + bent knees + white/lilac sneakers on rug
+      px(x + 9, seatY - 1, 14, 4, '#2E1A19');
+      px(x + 10, seatY, 12, 3, '#7190B4');
+      px(x + 11, seatY, 4, 2, '#8FAAC9');
+      px(x + 17, seatY, 4, 2, '#8FAAC9');
+      px(x + 15, seatY + 1, 2, 2, '#536E8F');
+      // Bent shins dropping over cushion front
+      px(x + 10, seatY + 3, 5, 6, '#2E1A19');
+      px(x + 11, seatY + 3, 3, 5, '#7190B4');
+      px(x + 12, seatY + 3, 1, 3, '#8FAAC9');
+      px(x + 17, seatY + 3, 5, 6, '#2E1A19');
+      px(x + 18, seatY + 3, 3, 5, '#7190B4');
+      px(x + 19, seatY + 3, 1, 3, '#8FAAC9');
+      // Retro white/lilac sneakers resting on boho rug
+      px(x + 9, seatY + 8, 6, 4, '#2E1A19');
+      px(x + 10, seatY + 9, 4, 2, '#F8F9FB');
+      px(x + 10, seatY + 11, 4, 1, '#D6BBE0');
+      px(x + 17, seatY + 8, 6, 4, '#2E1A19');
+      px(x + 18, seatY + 9, 4, 2, '#F8F9FB');
+      px(x + 18, seatY + 11, 4, 1, '#D6BBE0');
+    }
+
+    function drawCouple(layout) {
+      var isHugging = moodState === 'hug';
+      var hugAge = isHugging ? (HUG_DURATION - moodDuration) : -1;
+
+      // Stepped approach -> full embrace -> gentle release
+      var hugShift = 0;
+      if (isHugging) {
+        if (hugAge === 0) hugShift = 1;
+        else if (hugAge === 1) hugShift = 2;
+        else if (hugAge === 2) hugShift = 3;
+        else if (hugAge === 3) hugShift = 4;
+        else if (hugAge <= 30) hugShift = 5;
+        else if (hugAge === 31) hugShift = 4;
+        else if (hugAge === 32) hugShift = 3;
+        else if (hugAge === 33) hugShift = 2;
+        else if (hugAge === 34) hugShift = 1;
+        else hugShift = 0;
+      }
+      var isFullHug = isHugging && hugAge >= 4 && hugAge <= 30;
+      var hugArmsActive = isFullHug;
+      var isLooking = !isHugging && lookTimer > 0;
+
+      // Seated baseline right on the sofa cushion!
+      var seatY = layout.groundY + 1;
+      var baseY = seatY - 34;
+
+      var boyX = layout.centerX - 28 + hugShift;
+      var girlX = layout.centerX - 2 - hugShift;
+
+      // Stepped breathing (synchronized gentle rock while hugging)
+      var boyBreath = isFullHug
+        ? (((tick % 14) >= 7) ? 1 : 0)
+        : (((tick % 12) >= 7) ? 1 : 0);
+      var girlBreath = isFullHug
+        ? boyBreath
+        : ((((tick + 4) % 12) >= 7) ? 1 : 0);
+
+      var by = baseY;
+      var gy = baseY;
+      var boyHeadShiftX = isFullHug ? 2 : (hugShift >= 2 ? 1 : 0);
+      var girlHeadShiftX = isFullHug ? -2 : (hugShift >= 2 ? -1 : 0);
+      var girlHeadShiftY = isFullHug ? 1 : 0;
+
+      // ----- 1. SEATED LEGS & SNEAKERS ON SOFA CUSHION -----
+      drawSeatedBoyLegs(boyX, seatY);
+      drawSeatedGirlLegs(girlX, seatY);
+
+      // ----- 2. MALE UPPER BODY & HEAD (LEFT) -----
+      if (hugArmsActive) {
+        // Draw Emre's charcoal torso without resting outer/inner arms so hug arms are crisp
+        for (var br = 21; br < 36; br++) {
+          var bline = BOY_SPRITE[br];
+          for (var bc = 0; bc < bline.length; bc++) {
+            if (br >= 25 && (bc <= 6 || bc >= 24)) continue;
+            var bch = bline[bc];
+            if (bch === '.') continue;
+            var bcol = BOY_PALETTE[bch];
+            if (bcol) {
+              bctx.fillStyle = bcol;
+              bctx.fillRect(Math.round(boyX + bc), Math.round(by + boyBreath + br), 1, 1);
+            }
+          }
+        }
+      } else {
+        drawSprite(BOY_SPRITE, BOY_PALETTE, boyX, by + boyBreath, 21, 36);
+      }
+      drawSprite(BOY_SPRITE, BOY_PALETTE, boyX + boyHeadShiftX, by + boyBreath, 0, 21);
+
+      // Subtle curly hair bob/shimmer on his top curls
+      if ((tick % 16) >= 8) {
+        px(boyX + boyHeadShiftX + 11, by + boyBreath + 2, 1, 1, '#523423');
+        px(boyX + boyHeadShiftX + 19, by + boyBreath + 3, 1, 1, '#523423');
+      }
+
+      // Emre's facial expressions: blissful closed eyes in hug, glancing right at her, or blinking
+      var bHeadX = boyX + boyHeadShiftX;
+      var bHeadY = by + boyBreath;
+      if (isFullHug) {
+        // Warm happy closed curved eyes + cozy blush + gentle smile
+        px(bHeadX + 11, bHeadY + 12, 3, 2, '#DFA987');
+        px(bHeadX + 18, bHeadY + 12, 3, 2, '#DFA987');
+        px(bHeadX + 11, bHeadY + 13, 1, 1, '#261611');
+        px(bHeadX + 12, bHeadY + 12, 1, 1, '#261611');
+        px(bHeadX + 13, bHeadY + 13, 1, 1, '#261611');
+        px(bHeadX + 18, bHeadY + 13, 1, 1, '#261611');
+        px(bHeadX + 19, bHeadY + 12, 1, 1, '#261611');
+        px(bHeadX + 20, bHeadY + 13, 1, 1, '#261611');
+        px(bHeadX + 9, bHeadY + 15, 2, 1, '#EC8C92');
+        px(bHeadX + 21, bHeadY + 15, 2, 1, '#EC8C92');
+      } else if (boyBlink > 0) {
+        px(bHeadX + 11, bHeadY + 12, 3, 2, '#DFA987');
+        px(bHeadX + 18, bHeadY + 12, 3, 2, '#DFA987');
+        px(bHeadX + 11, bHeadY + 13, 3, 1, '#261611');
+        px(bHeadX + 18, bHeadY + 13, 3, 1, '#261611');
+      } else if (isLooking) {
+        // Looking affectionately right toward İlayda + soft blush
+        px(bHeadX + 11, bHeadY + 12, 3, 2, '#DFA987');
+        px(bHeadX + 18, bHeadY + 12, 3, 2, '#DFA987');
+        px(bHeadX + 12, bHeadY + 12, 2, 2, '#261611');
+        px(bHeadX + 13, bHeadY + 12, 1, 1, '#FFFFFF');
+        px(bHeadX + 19, bHeadY + 12, 2, 2, '#261611');
+        px(bHeadX + 20, bHeadY + 12, 1, 1, '#FFFFFF');
+        px(bHeadX + 9, bHeadY + 15, 2, 1, '#EC8C92');
+        px(bHeadX + 21, bHeadY + 15, 2, 1, '#EC8C92');
+      }
+
+      // ----- 3. FEMALE UPPER BODY & HEAD (RIGHT) -----
+      if (hugArmsActive) {
+        // Draw İlayda's torso without resting outer arms so hug sleeves read cleanly
+        for (var gr = 21; gr < 35; gr++) {
+          var gline = GIRL_SPRITE[gr];
+          for (var gc = 0; gc < gline.length; gc++) {
+            if (gr >= 25 && (gc <= 7 || gc >= 24)) continue;
+            var gch = gline[gc];
+            if (gch === '.') continue;
+            var gcol = GIRL_PALETTE[gch];
+            if (gcol) {
+              bctx.fillStyle = gcol;
+              bctx.fillRect(Math.round(girlX + gc), Math.round(gy + girlBreath + gr), 1, 1);
+            }
+          }
+        }
+        // Keep her long silky copper hair strands flowing nicely behind her far shoulder
+        px(girlX + 24, gy + girlBreath + 21, 3, 11, '#D58747');
+        px(girlX + 25, gy + girlBreath + 22, 1, 9, '#ECB26A');
+        px(girlX + 27, gy + girlBreath + 22, 1, 9, '#2E1A19');
+      } else {
+        drawSprite(GIRL_SPRITE, GIRL_PALETTE, girlX, gy + girlBreath, 21, 35);
+      }
+      drawSprite(GIRL_SPRITE, GIRL_PALETTE, girlX + girlHeadShiftX, gy + girlBreath + girlHeadShiftY, 0, 21);
+
+      // Gentle stepped hair sway on her long straight copper-strawberry-blonde hair!
+      if (!hugArmsActive) {
+        var swayPhase = Math.floor(tick / 4) % 4;
+        var hairSway = swayPhase === 1 ? 1 : (swayPhase === 3 ? -1 : 0);
+        if (hairSway !== 0) {
+          var hsy = gy + girlBreath;
+          px(girlX + 26 + hairSway, hsy + 23, 2, 6, '#D58747');
+          px(girlX + 27 + hairSway, hsy + 25, 1, 5, '#ECB26A');
+          px(girlX + 25 + hairSway, hsy + 29, 2, 4, '#AC5E2F');
+          px(girlX + 3 + hairSway, hsy + 24, 2, 5, '#D58747');
+          px(girlX + 4 + hairSway, hsy + 26, 1, 4, '#ECB26A');
+        }
+      }
+
+      // Tiny glint animation on her silver flower necklace!
+      if ((tick % 18) === 2 || (tick % 18) === 3) {
+        px(girlX + 16, gy + girlBreath + 23, 1, 1, '#FFFFFF');
+      }
+
+      // İlayda's facial expressions: blissful closed eyes in hug, glancing left at him, or blinking
+      var gHeadX = girlX + girlHeadShiftX;
+      var gHeadY = gy + girlBreath + girlHeadShiftY;
+      if (isFullHug) {
+        px(gHeadX + 12, gHeadY + 12, 3, 2, '#F7D3C0');
+        px(gHeadX + 18, gHeadY + 12, 3, 2, '#F7D3C0');
+        px(gHeadX + 12, gHeadY + 13, 1, 1, '#2D1C19');
+        px(gHeadX + 13, gHeadY + 12, 1, 1, '#2D1C19');
+        px(gHeadX + 14, gHeadY + 13, 1, 1, '#2D1C19');
+        px(gHeadX + 18, gHeadY + 13, 1, 1, '#2D1C19');
+        px(gHeadX + 19, gHeadY + 12, 1, 1, '#2D1C19');
+        px(gHeadX + 20, gHeadY + 13, 1, 1, '#2D1C19');
+        px(gHeadX + 10, gHeadY + 14, 2, 2, '#F28898');
+        px(gHeadX + 20, gHeadY + 14, 2, 2, '#F28898');
+        px(gHeadX + 14, gHeadY + 16, 4, 1, '#DC6A7F');
+        px(gHeadX + 15, gHeadY + 17, 2, 1, '#FFE8DC');
+      } else if (girlBlink > 0) {
+        px(gHeadX + 12, gHeadY + 12, 3, 2, '#F7D3C0');
+        px(gHeadX + 18, gHeadY + 12, 3, 2, '#F7D3C0');
+        px(gHeadX + 12, gHeadY + 13, 3, 1, '#2D1C19');
+        px(gHeadX + 18, gHeadY + 13, 3, 1, '#2D1C19');
+      } else if (isLooking) {
+        // Looking affectionately left toward Emre + rosy blush
+        px(gHeadX + 12, gHeadY + 12, 3, 2, '#F7D3C0');
+        px(gHeadX + 18, gHeadY + 12, 3, 2, '#F7D3C0');
+        px(gHeadX + 12, gHeadY + 12, 2, 1, '#2D1C19');
+        px(gHeadX + 12, gHeadY + 13, 1, 1, '#4A2B18');
+        px(gHeadX + 13, gHeadY + 13, 1, 1, '#7D4F2D');
+        px(gHeadX + 18, gHeadY + 12, 2, 1, '#2D1C19');
+        px(gHeadX + 18, gHeadY + 13, 1, 1, '#4A2B18');
+        px(gHeadX + 19, gHeadY + 13, 1, 1, '#7D4F2D');
+        px(gHeadX + 10, gHeadY + 14, 2, 2, '#F28898');
+        px(gHeadX + 20, gHeadY + 14, 2, 2, '#F28898');
+      }
+
+      // ----- 4. CRISP, NATURAL INTERLOCKING HUGGING ARMS -----
+      if (hugArmsActive) {
+        var ay = by + boyBreath;
+        var gyA = gy + girlBreath;
+
+        // A) Emre's far right arm wrapped behind İlayda's shoulders:
+        //    dark charcoal cuff + warm olive hand resting gently on her far right shoulder!
+        px(girlX + 20, gyA + 23, 6, 5, '#1B1210');      // crisp dark outline
+        px(girlX + 21, gyA + 24, 2, 3, '#3B3940');      // charcoal sleeve cuff peeking
+        px(girlX + 23, gyA + 24, 2, 3, '#DFA987');      // Emre's warm olive hand on her shoulder
+        px(girlX + 23, gyA + 24, 1, 1, '#F0C5A6');      // knuckle highlight
+
+        // B) Emre's front left arm (dark charcoal sleeve) curving naturally from shoulder -> elbow -> her waist!
+        // Upper arm descending from left shoulder
+        px(boyX + 4, ay + 24, 5, 7, '#1B1210');
+        px(boyX + 5, ay + 25, 3, 5, '#3B3940');
+        px(boyX + 5, ay + 25, 2, 2, '#4E4B53');
+        // Gently bent elbow & forearm angling inward across lower torso to hug her side
+        px(boyX + 6, ay + 29, 7, 5, '#1B1210');
+        px(boyX + 7, ay + 30, 5, 3, '#3B3940');
+        px(boyX + 7, ay + 30, 4, 1, '#4E4B53');
+        px(boyX + 12, ay + 28, 8, 5, '#1B1210');
+        px(boyX + 12, ay + 29, 7, 3, '#3B3940');
+        px(boyX + 12, ay + 29, 6, 1, '#4E4B53');
+        px(boyX + 13, ay + 31, 5, 1, '#29272D');
+        // Emre's warm olive hand holding İlayda's waist/side!
+        var bhx = boyX + 19;
+        px(bhx, ay + 28, 5, 4, '#1B1210');
+        px(bhx + 1, ay + 29, 3, 2, '#DFA987');
+        px(bhx + 1, ay + 29, 2, 1, '#F0C5A6');
+
+        // C) İlayda's front right arm (light heather-grey hoodie sleeve) curving naturally from her right shoulder
+        //    down to elbow and angling gently UP across Emre's dark charcoal chest!
+        // Upper arm at her right shoulder
+        px(girlX + 20, gyA + 25, 5, 6, '#2E1A19');
+        px(girlX + 21, gyA + 26, 3, 4, '#CFD6DF');
+        px(girlX + 21, gyA + 26, 2, 1, '#E7ECF2');
+        // Curved forearm stepping upward diagonally (natural cozy hug contour, not a flat bar!)
+        px(girlX + 14, gyA + 27, 7, 5, '#2E1A19');
+        px(girlX + 15, gyA + 28, 6, 3, '#CFD6DF');
+        px(girlX + 15, gyA + 28, 5, 1, '#E7ECF2');
+        px(girlX + 16, gyA + 30, 4, 1, '#A3ADB9');
+        px(girlX + 8, gyA + 26, 7, 5, '#2E1A19');
+        px(girlX + 9, gyA + 27, 6, 3, '#CFD6DF');
+        px(girlX + 9, gyA + 27, 5, 1, '#E7ECF2');
+        px(girlX + 10, gyA + 29, 4, 1, '#A3ADB9');
+        px(girlX + 4, gyA + 25, 5, 5, '#2E1A19');
+        px(girlX + 5, gyA + 26, 4, 3, '#CFD6DF');
+        px(girlX + 5, gyA + 26, 3, 1, '#E7ECF2');
+        // İlayda's fair peach hand resting tenderly on Emre's upper chest!
+        px(girlX + 1, gyA + 24, 4, 5, '#2E1A19');
+        px(girlX + 2, gyA + 25, 3, 3, '#F7D3C0');
+        px(girlX + 2, gyA + 25, 2, 1, '#FFE8DC');
+        px(girlX + 4, gyA + 27, 1, 1, '#DFAA95');
+      }
+    }
+
+    // =========================================================================
+    // FLOATING HEARTS & SPARKLES
+    // =========================================================================
+    function drawEffects() {
+      for (var i = 0; i < hearts.length; i++) {
+        var h = hearts[i];
+        // Stepped fade-out blink in last 4 ticks
+        if (h.life <= 4 && (h.life % 2 === 0)) continue;
+        drawSprite(HEART_SPRITE, h.palette, h.x, h.y);
+      }
+
+      var spPal = { w: '#FFFFFF', y: '#FFE599' };
+      for (var j = 0; j < sparkles.length; j++) {
+        var s = sparkles[j];
+        if (s.life <= 3 && (s.life % 2 === 0)) continue;
+        drawSprite(SPARKLE_SPRITE, spPal, s.x, s.y);
+      }
+    }
+
+    // =========================================================================
+    // 10 FPS STEPPED SIMULATION TICK
+    // =========================================================================
+    function stepSimulation() {
+      tick++;
+      var layout = getLayout();
+
+      // Update clouds
+      for (var ci = 0; ci < clouds.length; ci++) {
+        clouds[ci].x += clouds[ci].speed;
+      }
+
+      // Update outside falling leaves
+      for (var li = 0; li < leaves.length; li++) {
+        var lf = leaves[li];
+        lf.rx += lf.vx * 0.015;
+        lf.ry += lf.vy * 0.018;
+        if (lf.ry > 1.05 || lf.rx < -0.1) {
+          lf.rx = 0.25 + Math.random() * 0.85;
+          lf.ry = -0.05;
+        }
+      }
+
+      // Independent blinks
+      if (boyBlink > 0) {
+        boyBlink--;
+      } else if (tick >= boyNextBlink) {
+        boyBlink = 2;
+        boyNextBlink = tick + 24 + Math.floor(Math.random() * 26);
+      }
+
+      if (girlBlink > 0) {
+        girlBlink--;
+      } else if (tick >= girlNextBlink) {
+        girlBlink = 2;
+        girlNextBlink = tick + 20 + Math.floor(Math.random() * 24);
+      }
+
+      // Periodic mutual glance while idle
+      if (moodState === 'idle') {
+        if (lookTimer > 0) {
+          lookTimer--;
+        } else if (tick >= nextLookTick) {
+          lookTimer = 15; // 1.5s sweet glance at each other
+          nextLookTick = tick + 34 + Math.floor(Math.random() * 20);
+        }
+
+        // Periodic automatic hug every 8-10 seconds (80-100 ticks)
+        moodTimer--;
+        if (moodTimer <= 0) {
+          startHug();
+        }
+      } else if (moodState === 'hug') {
+        var hugAge = HUG_DURATION - moodDuration;
+        // Spawn 8 small pixel hearts floating above them during the hug (6-10 range)
+        if (
+          hugAge === 4 || hugAge === 8 || hugAge === 12 || hugAge === 16 ||
+          hugAge === 20 || hugAge === 24 || hugAge === 27 || hugAge === 30
+        ) {
+          var hugPalettes = [
+            { o: '#5C1327', P: '#FF4F70', W: '#FFD2DE' },
+            { o: '#6B2239', P: '#FF85A2', W: '#FFEAF0' },
+            { o: '#6E3519', P: '#FF8C52', W: '#FFE3B8' },
+            { o: '#4B2A59', P: '#D69CE8', W: '#F9EBFF' }
+          ];
+          spawnHeart(
+            layout.centerX - 13 + Math.floor(Math.random() * 22),
+            layout.groundY - 36 - Math.floor(Math.random() * 5),
+            (Math.random() - 0.5) * 0.45,
+            -0.72 - Math.random() * 0.2,
+            hugPalettes[hugAge % hugPalettes.length],
+            24 + Math.floor(Math.random() * 6)
+          );
+        }
+
+        moodDuration--;
+        if (moodDuration <= 0) {
+          moodState = 'idle';
+          moodTimer = 80 + Math.floor(Math.random() * 21); // 8.0-10.0s until next hug
+          nextLookTick = tick + 24 + Math.floor(Math.random() * 18);
+        }
+      }
+
+      // Ambient floating pixel heart above couple every ~3.4 seconds
+      if (moodState === 'idle' && tick % 34 === 0) {
+        var hx = layout.centerX - 14 + Math.floor(Math.random() * 24);
+        var hy = layout.groundY - 38;
+        var isPink = Math.random() < 0.5;
+        spawnHeart(
+          hx,
+          hy,
+          (Math.random() - 0.5) * 0.35,
+          -0.68,
+          isPink
+            ? { o: '#6B2239', P: '#FF7FA0', W: '#FFE8EE' }
+            : { o: '#5C1327', P: '#FF4D6D', W: '#FFD0DC' },
+          26
+        );
+      }
+
+      // Animate 8-bit album cover gently while intro visible or playing & step burst hearts
+      if ((!introDismissed || isMusicPlaying) && tick % 2 === 0) {
+        drawAlbumCover(Math.floor(tick / 2), isMusicPlaying || !introDismissed);
+      }
+      if (uiHearts.length > 0) {
+        stepUIHearts();
+      }
+
+      // Update floating hearts (stepped zigzag)
+      for (var hi = hearts.length - 1; hi >= 0; hi--) {
+        var h = hearts[hi];
+        h.x += h.vx + (((tick + h.phase) % 6 < 3) ? 0.25 : -0.25);
+        h.y += h.vy;
+        h.vx *= 0.92;
+        h.vy = Math.max(-0.9, h.vy * 0.94 - 0.06);
+        h.life--;
+        if (h.life <= 0) hearts.splice(hi, 1);
+      }
+
+      // Update sparkles
+      for (var si = sparkles.length - 1; si >= 0; si--) {
+        var sp = sparkles[si];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.85;
+        sp.vy *= 0.85;
+        sp.life--;
+        if (sp.life <= 0) sparkles.splice(si, 1);
+      }
+    }
+
+    function render() {
+      var layout = getLayout();
+      drawBackground(layout);
+      drawCouple(layout);
+      drawCoffeeTable(layout);
+      drawEffects();
+
+      // Blit low-res offscreen pixel canvas to DPR display canvas at exact integer pixel scale
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(buf, 0, 0, vw, vh, 0, 0, vw * physScale, vh * physScale);
+    }
+
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      var dt = Math.min(250, now - lastTime);
+      lastTime = now;
+      acc += dt;
+
+      if (acc >= STEP_MS) {
+        // Never run more than 2 catch-up steps on background tab resume
+        var steps = Math.min(2, Math.floor(acc / STEP_MS));
+        acc -= steps * STEP_MS;
+        for (var i = 0; i < steps; i++) {
+          stepSimulation();
+        }
+        render();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // Handle resize & orientation change smoothly on mobile WebViews
+    var resizeTimer = null;
+    function onResize() {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        resize();
+        render();
+      }, 60);
+    }
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+
+    // Boot!
+    resize();
+    render();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
